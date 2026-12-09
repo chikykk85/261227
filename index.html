@@ -1,0 +1,2876 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>진학컨설팅 신청</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-ring: rgba(37, 99, 235, 0.22);
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.16);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Demo Banner */
+    .demo-banner {
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.85rem;
+      padding: 10px 16px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .demo-banner .badge {
+      background: #f59e0b;
+      color: #111827;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .user-meta {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      text-align: right;
+    }
+    .user-meta strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+    .container.wide {
+      max-width: 1020px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 28px;
+    }
+    .card + .card {
+      margin-top: 20px;
+    }
+
+    /* Login Card */
+    .login-wrapper {
+      max-width: 440px;
+      margin: 36px auto 0;
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+    .login-header h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+    .login-header p {
+      font-size: 0.92rem;
+      color: var(--text-sub);
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .form-input:focus {
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-ring);
+    }
+    .form-help {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+    .form-error {
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+    .btn-block {
+      width: 100%;
+    }
+    .btn-lg {
+      padding: 15px 22px;
+      font-size: 1.05rem;
+      border-radius: 12px;
+    }
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+    .btn-xs {
+      padding: 4px 9px;
+      font-size: 0.76rem;
+      border-radius: 6px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover:not(:disabled) {
+      background: #047857;
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-soft);
+      border-color: #94a3b8;
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-hover);
+    }
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+    .btn-danger-soft:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+    .btn-warning-soft {
+      background: var(--warning-soft);
+      color: #b45309;
+      border-color: var(--warning-border);
+    }
+    .btn-warning-soft:hover:not(:disabled) {
+      background: #fef3c7;
+    }
+
+    /* Status Banners */
+    .status-banner {
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border: 1.5px solid var(--border);
+    }
+    .status-banner.waiting {
+      background: var(--warning-soft);
+      border-color: var(--warning-border);
+      color: #92400e;
+    }
+    .status-banner.open {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+    .status-banner.paused {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: #991b1b;
+    }
+    .status-banner.reserved {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: #065f46;
+    }
+    .status-title {
+      font-weight: 800;
+      font-size: 1.02rem;
+      margin-bottom: 3px;
+    }
+    .status-desc {
+      font-size: 0.88rem;
+      opacity: 0.92;
+    }
+    .countdown-box {
+      background: #ffffff;
+      border: 1.5px solid #fcd34d;
+      border-radius: 12px;
+      padding: 10px 16px;
+      text-align: center;
+      min-width: 155px;
+    }
+    .countdown-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #b45309;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .countdown-time {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #92400e;
+      letter-spacing: -0.02em;
+    }
+
+    .notice-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+    .notice-box strong {
+      color: var(--text);
+      margin-right: 6px;
+    }
+
+    /* Section Title */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .section-head p {
+      font-size: 0.86rem;
+      color: var(--text-sub);
+    }
+
+    /* Slot Grid */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .slot-card {
+      position: relative;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s, background 0.15s;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+    }
+    .slot-card:hover {
+      border-color: #93c5fd;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
+    }
+    .slot-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 4px var(--primary-ring);
+    }
+    .slot-card.my-slot {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+    .slot-card.my-slot.selected {
+      border-color: var(--success);
+      box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.2);
+    }
+    .slot-card.full:not(.my-slot) {
+      background: #fafafa;
+      border-color: #e2e8f0;
+    }
+    .slot-card.full:not(.my-slot).selected {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.16);
+    }
+
+    .slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .slot-label {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .slot-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .slot-badge.avail {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .slot-badge.low {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .slot-badge.full {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    .slot-badge.mine {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .slot-time {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slot-meter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .seat-dots {
+      display: flex;
+      gap: 5px;
+      flex: 1;
+    }
+    .seat-dot {
+      height: 8px;
+      flex: 1;
+      border-radius: 999px;
+      background: #e2e8f0;
+      transition: background 0.2s;
+    }
+    .seat-dot.filled {
+      background: var(--primary);
+    }
+    .slot-card.my-slot .seat-dot.filled {
+      background: var(--success);
+    }
+    .slot-card.full:not(.my-slot) .seat-dot.filled {
+      background: var(--danger);
+    }
+    .slot-count {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+      min-width: 48px;
+      text-align: right;
+    }
+    .slot-card.full:not(.my-slot) .slot-count {
+      color: var(--danger);
+    }
+
+    .submit-bar {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .selection-summary {
+      font-size: 0.92rem;
+      color: var(--text-sub);
+    }
+    .selection-summary strong {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    /* Admin Layout */
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .admin-controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .admin-slot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .admin-slot-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .admin-slot-head {
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .admin-slot-head .title {
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+    .admin-slot-head .time {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-left: 6px;
+      font-weight: 600;
+    }
+    .admin-student-list {
+      list-style: none;
+      padding: 10px 14px;
+      min-height: 112px;
+    }
+    .admin-student-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 6px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.88rem;
+    }
+    .admin-student-item:last-child {
+      border-bottom: none;
+    }
+    .student-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rank-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .applied-at {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .empty-slot-msg {
+      padding: 28px 10px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Users Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      background: var(--surface-soft);
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-box {
+      background: var(--surface);
+      border-radius: 18px;
+      max-width: 420px;
+      width: 100%;
+      padding: 26px 24px 22px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      animation: popIn 0.16s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.65rem;
+    }
+    .modal-icon.warning {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .modal-icon.success {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+    .modal-icon.info {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .modal-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+    .modal-message {
+      font-size: 0.94rem;
+      color: var(--text-sub);
+      white-space: pre-line;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .modal-actions .btn {
+      flex: 1;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      animation: fadeUp 0.2s ease-out;
+      text-align: center;
+      max-width: 90vw;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .card {
+        padding: 20px 16px;
+      }
+      .slot-grid,
+      .admin-slot-grid,
+      .admin-controls-grid {
+        grid-template-columns: 1fr;
+      }
+      .admin-stats {
+        grid-template-columns: 1fr;
+      }
+      .submit-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .submit-bar .btn {
+        width: 100%;
+      }
+      .countdown-box {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Firebase 미설정 시 표시되는 로컬 체험 모드 배너 -->
+  <div id="demoBanner" class="demo-banner hidden">
+    <span class="badge">미리보기 모드</span>
+    <span>Firebase 설정 전이라 현재 브라우저에서만 저장됩니다. 실제 신청을 받으려면 <code>index.html</code>의 <code>firebaseConfig</code>를 입력하세요.</span>
+  </div>
+
+  <!-- 상단 헤더 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">📅</div>
+        <span>진학컨설팅 신청</span>
+      </div>
+      <div id="headerUserBox" class="user-chip hidden">
+        <div class="user-meta">
+          <strong id="headerUserName"></strong>
+          <div id="headerUserSub" style="font-size: 0.78rem;"></div>
+        </div>
+        <button id="logoutBtn" type="button" class="btn btn-outline btn-sm">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 1. 로그인 화면 ==================== -->
+  <main id="loginView" class="container">
+    <div class="login-wrapper">
+      <div class="card">
+        <div class="login-header">
+          <h1>진학컨설팅 신청</h1>
+          <p>학번, 이름, 비밀번호를 입력해 로그인하세요.</p>
+        </div>
+
+        <div id="loginError" class="form-error hidden"></div>
+
+        <form id="loginForm" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label" for="loginStudentId">학번</label>
+            <input id="loginStudentId" class="form-input" type="text" inputmode="numeric" placeholder="예: 20101" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="loginName">이름</label>
+            <input id="loginName" class="form-input" type="text" placeholder="예: 홍길동" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">비밀번호</label>
+            <input id="loginPassword" class="form-input" type="password" placeholder="초기 비밀번호는 1234입니다" required />
+          </div>
+
+          <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 6px;">
+            로그인
+          </button>
+        </form>
+
+        <div class="form-help">
+          <strong>안내사항</strong><br />
+          • <strong>처음 로그인</strong>할 때는 초기 비밀번호 <strong>1234</strong>를 입력하세요.<br />
+          • 첫 로그인 시 본인이 사용할 <strong>새 비밀번호로 변경</strong>한 후 신청할 수 있습니다.<br />
+          • 신청 후 시간을 변경할 때는 변경한 비밀번호로 다시 로그인하세요.<br />
+          • 신청 시작 시간 전에도 미리 로그인해 비밀번호 변경 후 대기할 수 있습니다.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 1-2. 첫 로그인 비밀번호 변경 화면 ==================== -->
+  <main id="changePasswordView" class="container hidden">
+    <div class="login-wrapper">
+      <div class="card">
+        <div class="login-header">
+          <h1>초기 비밀번호 변경</h1>
+          <p id="pwChangeSubtitle">처음 로그인하셨습니다. 본인이 사용할 새 비밀번호로 변경해주세요.</p>
+        </div>
+
+        <div id="pwChangeError" class="form-error hidden"></div>
+
+        <form id="changePasswordForm" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label" for="newPasswordInput">새 비밀번호</label>
+            <input id="newPasswordInput" class="form-input" type="password" placeholder="4자 이상 입력 (1234 제외)" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="confirmPasswordInput">새 비밀번호 확인</label>
+            <input id="confirmPasswordInput" class="form-input" type="password" placeholder="새 비밀번호를 한 번 더 입력하세요" required />
+          </div>
+
+          <button id="pwChangeSubmitBtn" type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 6px;">
+            비밀번호 변경 후 입장하기
+          </button>
+          <button id="pwChangeCancelBtn" type="button" class="btn btn-outline btn-block" style="margin-top: 10px;">
+            로그인 화면으로 돌아가기
+          </button>
+        </form>
+
+        <div class="form-help">
+          <strong>비밀번호 설정 안내</strong><br />
+          • 초기 비밀번호(<strong>1234</strong>)는 그대로 사용할 수 없습니다.<br />
+          • 변경한 비밀번호는 이후 시간 변경·확인을 위해 꼭 기억해주세요.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 2. 학생 상담 신청 화면 ==================== -->
+  <main id="studentView" class="container hidden">
+    <!-- 관리자 공지사항 (있을 때만 표시) -->
+    <div id="studentNoticeBox" class="notice-box hidden">
+      <strong>공지</strong>
+      <span id="studentNoticeText"></span>
+    </div>
+
+    <!-- 신청 가능/대기 상태 배너 -->
+    <div id="windowBanner" class="status-banner waiting">
+      <div>
+        <div id="windowStatusTitle" class="status-title">상태를 불러오는 중...</div>
+        <div id="windowStatusDesc" class="status-desc">잠시만 기다려주세요.</div>
+      </div>
+      <div id="countdownBox" class="countdown-box hidden">
+        <div class="countdown-label">신청 시작까지</div>
+        <div id="countdownText" class="countdown-time">00:00:00</div>
+      </div>
+    </div>
+
+    <!-- 현재 내 신청 현황 배너 (신청 완료 시 표시) -->
+    <div id="myReservationBanner" class="status-banner reserved hidden">
+      <div>
+        <div class="status-title">✅ 상담 신청이 완료되었습니다!</div>
+        <div id="myReservationText" class="status-desc"></div>
+      </div>
+      <button id="cancelMySlotBtn" type="button" class="btn btn-danger-soft btn-sm">신청 취소</button>
+    </div>
+
+    <!-- 상담 시간 선택 카드 -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>상담 시간 선택</h2>
+          <p id="studentGuideText">원하는 시간을 선택한 뒤 아래의 '상담 신청' 버튼을 눌러주세요. (각 타임 선착순 5명)</p>
+        </div>
+      </div>
+
+      <div id="studentSlotGrid" class="slot-grid"></div>
+
+      <div class="submit-bar">
+        <div id="selectionSummary" class="selection-summary">
+          상담 시간을 선택해주세요.
+        </div>
+        <button id="applySubmitBtn" type="button" class="btn btn-primary btn-lg" disabled>
+          상담 신청
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 3. 관리자 화면 ==================== -->
+  <main id="adminView" class="container wide hidden">
+    <!-- 요약 통계 -->
+    <div class="admin-stats">
+      <div class="stat-card">
+        <div class="stat-label">전체 신청 현황</div>
+        <div id="adminStatTotal" class="stat-value">0 / 30명</div>
+        <div id="adminStatFullSlots" class="stat-sub">마감 타임 0 / 6개</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">신청 상태</div>
+        <div id="adminStatStatus" class="stat-value" style="font-size: 1.2rem;">미설정</div>
+        <div id="adminStatCountdown" class="stat-sub">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">등록 학생 수</div>
+        <div id="adminStatUsers" class="stat-value">0명</div>
+        <div class="stat-sub">로그인 기록 기준</div>
+      </div>
+    </div>
+
+    <!-- 신청 시작 시간 및 공지 설정 -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>⏰ 신청 시작 시간 및 설정</h2>
+          <p>설정한 시작 시간 이전에는 학생들이 로그인만 가능하고 신청은 할 수 없습니다.</p>
+        </div>
+        <div class="toolbar">
+          <button id="togglePauseBtn" type="button" class="btn btn-warning-soft btn-sm">신청 일시중단</button>
+        </div>
+      </div>
+
+      <div class="admin-controls-grid">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="adminStartTimeInput">신청 시작 일시</label>
+          <input id="adminStartTimeInput" class="form-input" type="datetime-local" />
+          <div class="quick-actions">
+            <button id="saveStartTimeBtn" type="button" class="btn btn-primary btn-sm">시작 시간 저장</button>
+            <button id="startNowBtn" type="button" class="btn btn-success btn-sm">지금 바로 시작</button>
+            <button id="startIn1MinBtn" type="button" class="btn btn-outline btn-sm">1분 뒤 시작</button>
+            <button id="startIn5MinBtn" type="button" class="btn btn-outline btn-sm">5분 뒤 시작</button>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="adminNoticeInput">학생 화면 공지사항 (선택)</label>
+          <input id="adminNoticeInput" class="form-input" type="text" placeholder="예: 3층 상담실에서 진행됩니다. 시간 5분 전까지 도착하세요." />
+          <div class="quick-actions">
+            <button id="saveNoticeBtn" type="button" class="btn btn-outline btn-sm">공지 저장</button>
+            <button id="clearNoticeBtn" type="button" class="btn btn-outline btn-sm">공지 지우기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 실시간 타임별 신청 현황 -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>📋 실시간 타임별 신청 명단</h2>
+          <p>각 타임별 선착순 신청 학생을 실시간으로 확인하고 관리할 수 있습니다.</p>
+        </div>
+        <div class="toolbar">
+          <button id="exportCsvBtn" type="button" class="btn btn-success btn-sm">엑셀(CSV) 다운로드</button>
+          <button id="resetSlotsBtn" type="button" class="btn btn-danger-soft btn-sm">신청 명단만 초기화</button>
+          <button id="resetAllBtn" type="button" class="btn btn-danger btn-sm">전체 초기화(계정 포함)</button>
+        </div>
+      </div>
+
+      <div id="adminSlotGrid" class="admin-slot-grid"></div>
+    </section>
+
+    <!-- 등록 학생 계정 관리 (비밀번호 초기화) -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>🔑 학생 로그인 계정 관리</h2>
+          <p>학생이 비밀번호를 잊어버렸을 때 '비번 초기화'를 누르면 비밀번호가 초기 비밀번호(1234)로 재설정되며, 기존 신청을 유지한 채 새 비밀번호로 변경할 수 있습니다.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>학번</th>
+              <th>이름</th>
+              <th>현재 신청 타임</th>
+              <th>비밀번호 상태</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody id="adminUserTableBody">
+            <tr>
+              <td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">등록된 학생이 없습니다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 경고/알림 모달 -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div id="modalIcon" class="modal-icon warning">⚠️</div>
+      <div id="modalTitle" class="modal-title">알림</div>
+      <div id="modalMessage" class="modal-message"></div>
+      <div id="modalActions" class="modal-actions">
+        <button id="modalCancelBtn" type="button" class="btn btn-outline hidden">취소</button>
+        <button id="modalConfirmBtn" type="button" class="btn btn-primary">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 메시지 -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Firebase SDK (Cloud Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    // =========================================================================
+    // Firebase 프로젝트 설정값 (school-counseling-5ef34)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBkH-kEXjzW7rSHUKWbcgCKnY0QSrWkffs",
+      authDomain: "school-counseling-5ef34.firebaseapp.com",
+      projectId: "school-counseling-5ef34",
+      storageBucket: "school-counseling-5ef34.firebasestorage.app",
+      messagingSenderId: "295446153156",
+      appId: "1:295446153156:web:0e0e02eed0604d48248691"
+    };
+
+    // =========================================================================
+    // 기본 상수 설정 (상담 타임 / 관리자 계정)
+    // =========================================================================
+    const ADMIN_ACCOUNT = {
+      studentId: "18128",
+      name: "관리자",
+      password: "18128"
+    };
+
+    const INITIAL_PASSWORD = "1234";
+
+    const TIME_SLOTS = [
+      { id: "slot_1", order: 1, label: "1타임", time: "9:30~10:20", capacity: 5 },
+      { id: "slot_2", order: 2, label: "2타임", time: "10:30~11:20", capacity: 5 },
+      { id: "slot_3", order: 3, label: "3타임", time: "11:30~12:20", capacity: 5 },
+      { id: "slot_4", order: 4, label: "4타임", time: "13:40~14:30", capacity: 5 },
+      { id: "slot_5", order: 5, label: "5타임", time: "14:40~15:30", capacity: 5 },
+      { id: "slot_6", order: 6, label: "6타임", time: "15:40~16:30", capacity: 5 }
+    ];
+
+    const SLOT_MAP = Object.fromEntries(TIME_SLOTS.map((s) => [s.id, s]));
+    const SESSION_KEY = "counseling_session_v1";
+    const DEMO_STORAGE_KEY = "counseling_demo_db_v1";
+
+    // Firebase 설정 여부 자동 감지
+    const hasFirebaseConfig = Boolean(
+      firebaseConfig.apiKey &&
+      !firebaseConfig.apiKey.includes("여기에_") &&
+      firebaseConfig.projectId &&
+      !firebaseConfig.projectId.includes("여기에_")
+    );
+
+    const IS_DEMO_MODE = !hasFirebaseConfig;
+    let db = null;
+
+    if (!IS_DEMO_MODE) {
+      if (typeof firebase === "undefined") {
+        alert("Firebase 서버 스크립트를 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로고침해주세요.");
+      } else {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+      }
+    } else {
+      document.getElementById("demoBanner").classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 전역 상태 및 서버 시간 보정 (단조 시계 performance.now 기반)
+    // =========================================================================
+    const state = {
+      user: null, // { role: 'student' | 'admin', studentId, name }
+      pendingPwChange: null, // { studentId, name, mode: 'first_login' | 'password_reset' }
+      settings: {
+        startTimeMs: null,
+        isPaused: false,
+        notice: ""
+      },
+      slots: createEmptySlotsMap(),
+      users: [], // 관리자 화면용
+      selectedSlotId: null,
+      isSubmitting: false,
+      lastWindowStatus: null,
+      unsubscribers: [],
+      clockBaseServerMs: null,
+      clockBasePerfMs: null
+    };
+
+    function createEmptySlotsMap() {
+      const map = {};
+      TIME_SLOTS.forEach((slot) => {
+        map[slot.id] = { ...slot, students: [] };
+      });
+      return map;
+    }
+
+    function setServerClock(serverNowMs) {
+      if (typeof serverNowMs === "number" && Number.isFinite(serverNowMs)) {
+        state.clockBaseServerMs = serverNowMs;
+        state.clockBasePerfMs = performance.now();
+      }
+    }
+
+    function getNowMs() {
+      if (state.clockBaseServerMs !== null && state.clockBasePerfMs !== null) {
+        return Math.round(state.clockBaseServerMs + (performance.now() - state.clockBasePerfMs));
+      }
+      return Date.now();
+    }
+
+    // =========================================================================
+    // 유틸리티 함수 (XSS 방지, Pure-JS SHA-256, 날짜 포맷)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // file:// 환경에서도 안전하게 동작하는 Pure-JS SHA-256
+    function sha256(message) {
+      const bytes = new TextEncoder().encode(String(message));
+      const K = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ];
+      let H = [
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+      ];
+
+      const bitLen = bytes.length * 8;
+      const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+      const padded = new Uint8Array(paddedLen);
+      padded.set(bytes);
+      padded[bytes.length] = 0x80;
+
+      const view = new DataView(padded.buffer);
+      view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+      view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+      const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+      const W = new Uint32Array(64);
+
+      for (let offset = 0; offset < paddedLen; offset += 64) {
+        for (let i = 0; i < 16; i++) {
+          W[i] = view.getUint32(offset + i * 4, false);
+        }
+        for (let i = 16; i < 64; i++) {
+          const s0 = rotr(7, W[i - 15]) ^ rotr(18, W[i - 15]) ^ (W[i - 15] >>> 3);
+          const s1 = rotr(17, W[i - 2]) ^ rotr(19, W[i - 2]) ^ (W[i - 2] >>> 10);
+          W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+        }
+
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let i = 0; i < 64; i++) {
+          const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+          const ch = (e & f) ^ (~e & g);
+          const temp1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+          const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) >>> 0;
+
+          h = g; g = f; f = e; e = (d + temp1) >>> 0;
+          d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+        }
+
+        H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+        H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+        H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+        H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+      }
+
+      return H.map((v) => v.toString(16).padStart(8, "0")).join("");
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function toDatetimeLocalValue(ms) {
+      const d = new Date(ms);
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+
+    function parseDatetimeLocalValue(val) {
+      if (!val || !val.includes("T")) return null;
+      const [datePart, timePart] = val.split("T");
+      const [y, m, d] = datePart.split("-").map(Number);
+      const [hh, mm, ss = 0] = timePart.split(":").map(Number);
+      if ([y, m, d, hh, mm].some(Number.isNaN)) return null;
+      return new Date(y, m - 1, d, hh, mm, ss, 0).getTime();
+    }
+
+    function formatKoreanDateTime(ms) {
+      if (!ms) return "미설정";
+      const d = new Date(ms);
+      const days = ["일", "월", "화", "수", "목", "금", "토"];
+      return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일(${days[d.getDay()]}) ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+    }
+
+    function formatTimeHMS(ms) {
+      if (!ms) return "-";
+      const d = new Date(ms);
+      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+    }
+
+    function formatCountdown(diffMs) {
+      const totalSec = Math.max(0, Math.ceil(diffMs / 1000));
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (days > 0) {
+        return `${days}일 ${pad2(hours)}:${pad2(mins)}:${pad2(secs)}`;
+      }
+      return `${pad2(hours)}:${pad2(mins)}:${pad2(secs)}`;
+    }
+
+    function formatFriendlyError(err) {
+      const code = err?.code || "";
+      if (code === "permission-denied") {
+        return "Firebase Firestore 접근 권한이 없습니다.\nFirebase 콘솔 > Firestore Database > 규칙(Rules) 설정을 확인해주세요.";
+      }
+      if (code === "unavailable") {
+        return "서버에 연결할 수 없습니다. 인터넷 연결을 확인한 뒤 다시 시도해주세요.";
+      }
+      if (code === "aborted" || code === "failed-precondition") {
+        return "동시 접속자가 많아 처리가 지연되었습니다. 다시 한 번 눌러주세요.";
+      }
+      return err?.message || "처리 중 오류가 발생했습니다. 다시 시도해주세요.";
+    }
+
+    // =========================================================================
+    // 모달 & 토스트 UI 헬퍼
+    // =========================================================================
+    let modalResolve = null;
+
+    function showModal({ type = "info", title = "알림", message = "", confirmText = "확인", cancelText = null }) {
+      const backdrop = document.getElementById("modalBackdrop");
+      const iconEl = document.getElementById("modalIcon");
+      const titleEl = document.getElementById("modalTitle");
+      const msgEl = document.getElementById("modalMessage");
+      const confirmBtn = document.getElementById("modalConfirmBtn");
+      const cancelBtn = document.getElementById("modalCancelBtn");
+
+      iconEl.className = `modal-icon ${type}`;
+      iconEl.textContent = type === "warning" ? "⚠️" : type === "success" ? "✅" : "ℹ️";
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      confirmBtn.textContent = confirmText;
+      confirmBtn.className = `btn ${type === "warning" ? "btn-danger" : "btn-primary"}`;
+
+      if (cancelText) {
+        cancelBtn.textContent = cancelText;
+        cancelBtn.classList.remove("hidden");
+      } else {
+        cancelBtn.classList.add("hidden");
+      }
+
+      backdrop.classList.remove("hidden");
+      confirmBtn.focus();
+
+      return new Promise((resolve) => {
+        modalResolve = resolve;
+      });
+    }
+
+    function closeModal(result) {
+      document.getElementById("modalBackdrop").classList.add("hidden");
+      if (modalResolve) {
+        const fn = modalResolve;
+        modalResolve = null;
+        fn(result);
+      }
+    }
+
+    document.getElementById("modalConfirmBtn").addEventListener("click", () => closeModal(true));
+    document.getElementById("modalCancelBtn").addEventListener("click", () => closeModal(false));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !document.getElementById("modalBackdrop").classList.contains("hidden")) {
+        const hasCancel = !document.getElementById("modalCancelBtn").classList.contains("hidden");
+        closeModal(hasCancel ? false : true);
+      }
+    });
+
+    function showToast(message) {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 데이터 백엔드 추상화 (Firebase Firestore / 로컬 미리보기 모드)
+    // =========================================================================
+    function getDemoDb() {
+      const raw = localStorage.getItem(DEMO_STORAGE_KEY);
+      if (raw) {
+        try {
+          return JSON.parse(raw);
+        } catch (e) {}
+      }
+      const initial = {
+        settings: { startTimeMs: null, isPaused: false, notice: "" },
+        slots: createEmptySlotsMap(),
+        users: {}
+      };
+      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(initial));
+      return initial;
+    }
+
+    function saveDemoDb(data) {
+      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(data));
+      syncStateFromDemo(data);
+    }
+
+    function syncStateFromDemo(data) {
+      state.settings = {
+        startTimeMs: data.settings?.startTimeMs ?? null,
+        isPaused: Boolean(data.settings?.isPaused),
+        notice: data.settings?.notice || ""
+      };
+      const nextSlots = createEmptySlotsMap();
+      TIME_SLOTS.forEach((s) => {
+        if (data.slots && data.slots[s.id]) {
+          nextSlots[s.id] = {
+            ...s,
+            students: Array.isArray(data.slots[s.id].students) ? data.slots[s.id].students : []
+          };
+        }
+      });
+      state.slots = nextSlots;
+      state.users = Object.values(data.users || {}).sort((a, b) => a.studentId.localeCompare(b.studentId));
+      renderCurrentView();
+    }
+
+    const Backend = {
+      async loginStudent(studentId, name, password) {
+        const passwordHash = sha256(password);
+
+        if (IS_DEMO_MODE) {
+          const data = getDemoDb();
+          const existing = data.users[studentId];
+
+          if (!existing) {
+            if (password !== INITIAL_PASSWORD) {
+              throw new Error(`처음 로그인하는 학생의 초기 비밀번호는 ${INITIAL_PASSWORD}입니다.\n비밀번호란에 ${INITIAL_PASSWORD}를 입력해주세요.`);
+            }
+            return { status: "need_password_change", mode: "first_login" };
+          }
+
+          if (existing.name !== name) {
+            throw new Error("이미 등록된 학번이지만 이름이 일치하지 않습니다.\n학번을 다시 확인하거나 관리자에게 문의하세요.");
+          }
+
+          if (existing.passwordReset) {
+            if (password !== INITIAL_PASSWORD) {
+              throw new Error(`비밀번호가 초기 비밀번호(${INITIAL_PASSWORD})로 초기화되었습니다.\n비밀번호란에 ${INITIAL_PASSWORD}를 입력해주세요.`);
+            }
+            return { status: "need_password_change", mode: "password_reset" };
+          }
+
+          if (existing.passwordHash !== passwordHash) {
+            throw new Error("비밀번호가 일치하지 않습니다.\n비밀번호를 잊으셨다면 관리자에게 초기화를 요청하세요.");
+          }
+
+          setServerClock(Date.now());
+          return { status: "logged_in" };
+        }
+
+        // Firebase Firestore 모드
+        const userRef = db.collection("users").doc(studentId);
+        const doc = await userRef.get({ source: "server" }).catch(() => userRef.get());
+
+        if (!doc.exists) {
+          if (password !== INITIAL_PASSWORD) {
+            throw new Error(`처음 로그인하는 학생의 초기 비밀번호는 ${INITIAL_PASSWORD}입니다.\n비밀번호란에 ${INITIAL_PASSWORD}를 입력해주세요.`);
+          }
+          return { status: "need_password_change", mode: "first_login" };
+        }
+
+        const existing = doc.data();
+        if (existing.name !== name) {
+          throw new Error("이미 등록된 학번이지만 이름이 일치하지 않습니다.\n학번을 다시 확인하거나 관리자에게 문의하세요.");
+        }
+
+        if (existing.passwordReset) {
+          if (password !== INITIAL_PASSWORD) {
+            throw new Error(`비밀번호가 초기 비밀번호(${INITIAL_PASSWORD})로 초기화되었습니다.\n비밀번호란에 ${INITIAL_PASSWORD}를 입력해주세요.`);
+          }
+          return { status: "need_password_change", mode: "password_reset" };
+        }
+
+        if (existing.passwordHash !== passwordHash) {
+          throw new Error("비밀번호가 일치하지 않습니다.\n비밀번호를 잊으셨다면 관리자에게 초기화를 요청하세요.");
+        }
+
+        // 일반 재로그인 성공 -> 접속 시각 기록 및 Google 서버 시간 동기화
+        await userRef.update({ lastSeen: firebase.firestore.FieldValue.serverTimestamp() });
+        try {
+          const fresh = await userRef.get({ source: "server" });
+          const ts = fresh.data()?.lastSeen;
+          if (ts && typeof ts.toMillis === "function") {
+            setServerClock(ts.toMillis());
+          }
+        } catch (e) {}
+
+        return { status: "logged_in" };
+      },
+
+      async completePasswordChange(studentId, name, newPassword) {
+        if (!newPassword || newPassword.length < 4) {
+          throw new Error("새 비밀번호는 4자 이상으로 입력해주세요.");
+        }
+        if (newPassword === INITIAL_PASSWORD) {
+          throw new Error(`초기 비밀번호(${INITIAL_PASSWORD})는 사용할 수 없습니다. 다른 비밀번호를 입력해주세요.`);
+        }
+
+        const newPasswordHash = sha256(newPassword);
+
+        if (IS_DEMO_MODE) {
+          const data = getDemoDb();
+          const existing = data.users[studentId];
+          if (!existing) {
+            data.users[studentId] = {
+              studentId,
+              name,
+              passwordHash: newPasswordHash,
+              passwordReset: false,
+              slotId: null,
+              createdAt: Date.now()
+            };
+          } else if (existing.passwordReset && existing.name === name) {
+            existing.passwordHash = newPasswordHash;
+            existing.passwordReset = false;
+          } else {
+            throw new Error("이미 비밀번호 변경이 완료된 학번입니다. 로그인 화면에서 다시 로그인해주세요.");
+          }
+          saveDemoDb(data);
+          setServerClock(Date.now());
+          return { ok: true };
+        }
+
+        // Firebase Firestore 모드 (원자적 트랜잭션)
+        const userRef = db.collection("users").doc(studentId);
+        await db.runTransaction(async (tx) => {
+          const doc = await tx.get(userRef);
+          if (!doc.exists) {
+            tx.set(userRef, {
+              studentId,
+              name,
+              passwordHash: newPasswordHash,
+              passwordReset: false,
+              slotId: null,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+              lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          } else {
+            const existing = doc.data();
+            if (existing.name !== name) {
+              throw new Error("이미 등록된 학번이지만 이름이 일치하지 않습니다.");
+            }
+            if (!existing.passwordReset) {
+              throw new Error("이미 비밀번호 변경이 완료된 학번입니다. 로그인 화면에서 다시 로그인해주세요.");
+            }
+            tx.update(userRef, {
+              passwordHash: newPasswordHash,
+              passwordReset: false,
+              lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+        });
+
+        try {
+          const fresh = await userRef.get({ source: "server" });
+          const ts = fresh.data()?.lastSeen;
+          if (ts && typeof ts.toMillis === "function") {
+            setServerClock(ts.toMillis());
+          }
+        } catch (e) {}
+
+        return { ok: true };
+      },
+
+      async syncAdminServerClock() {
+        if (IS_DEMO_MODE) {
+          setServerClock(Date.now());
+          return;
+        }
+        try {
+          const pingRef = db.collection("config").doc("admin_ping");
+          await pingRef.set({ pingAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          const snap = await pingRef.get({ source: "server" });
+          const ts = snap.data()?.pingAt;
+          if (ts && typeof ts.toMillis === "function") {
+            setServerClock(ts.toMillis());
+          }
+        } catch (e) {}
+      },
+
+      async syncStudentSession(studentId) {
+        if (IS_DEMO_MODE) {
+          const data = getDemoDb();
+          setServerClock(Date.now());
+          return Boolean(data.users && data.users[studentId]);
+        }
+        try {
+          const userRef = db.collection("users").doc(studentId);
+          const snap = await userRef.get({ source: "server" });
+          if (!snap.exists) {
+            return false;
+          }
+          await userRef.update({ lastSeen: firebase.firestore.FieldValue.serverTimestamp() });
+          const fresh = await userRef.get({ source: "server" });
+          const ts = fresh.data()?.lastSeen;
+          if (ts && typeof ts.toMillis === "function") {
+            setServerClock(ts.toMillis());
+          }
+          return true;
+        } catch (e) {
+          return true;
+        }
+      },
+
+      subscribe(role) {
+        this.unsubscribeAll();
+
+        if (IS_DEMO_MODE) {
+          syncStateFromDemo(getDemoDb());
+          const onStorage = (e) => {
+            if (e.key === DEMO_STORAGE_KEY) {
+              syncStateFromDemo(getDemoDb());
+            }
+          };
+          window.addEventListener("storage", onStorage);
+          state.unsubscribers.push(() => window.removeEventListener("storage", onStorage));
+          return;
+        }
+
+        // 1. 설정 실시간 구독
+        const unsubSettings = db.collection("config").doc("settings").onSnapshot(
+          (doc) => {
+            if (doc.exists) {
+              const d = doc.data();
+              state.settings = {
+                startTimeMs: typeof d.startTimeMs === "number" ? d.startTimeMs : null,
+                isPaused: Boolean(d.isPaused),
+                notice: d.notice || ""
+              };
+            } else {
+              state.settings = { startTimeMs: null, isPaused: false, notice: "" };
+            }
+            renderCurrentView();
+          },
+          (err) => {
+            console.error("Settings listener error:", err);
+            showModal({ type: "warning", title: "Firebase 연결 오류", message: formatFriendlyError(err) });
+          }
+        );
+        state.unsubscribers.push(unsubSettings);
+
+        // 2. 6개 타임 슬롯 실시간 구독
+        const unsubSlots = db.collection("slots").onSnapshot(
+          (snapshot) => {
+            const nextSlots = createEmptySlotsMap();
+            snapshot.forEach((doc) => {
+              if (SLOT_MAP[doc.id]) {
+                const d = doc.data();
+                nextSlots[doc.id] = {
+                  ...SLOT_MAP[doc.id],
+                  students: Array.isArray(d.students) ? d.students : []
+                };
+              }
+            });
+            state.slots = nextSlots;
+            renderCurrentView();
+          },
+          (err) => {
+            console.error("Slots listener error:", err);
+          }
+        );
+        state.unsubscribers.push(unsubSlots);
+
+        // 3. 관리자 전용: 등록 학생 목록 구독
+        if (role === "admin") {
+          const unsubUsers = db.collection("users").onSnapshot(
+            (snapshot) => {
+              const list = [];
+              snapshot.forEach((doc) => {
+                list.push(doc.data());
+              });
+              list.sort((a, b) => String(a.studentId).localeCompare(String(b.studentId)));
+              state.users = list;
+              renderAdminView();
+            },
+            (err) => console.error("Users listener error:", err)
+          );
+          state.unsubscribers.push(unsubUsers);
+        }
+      },
+
+      unsubscribeAll() {
+        state.unsubscribers.forEach((fn) => {
+          try { fn(); } catch (e) {}
+        });
+        state.unsubscribers = [];
+      },
+
+      async applyOrChangeSlot(studentId, name, targetSlotId) {
+        const slotMeta = SLOT_MAP[targetSlotId];
+        if (!slotMeta) throw new Error("올바르지 않은 상담 시간입니다.");
+
+        if (IS_DEMO_MODE) {
+          const data = getDemoDb();
+          const now = getNowMs();
+          if (data.settings.isPaused) {
+            const e = new Error("현재 관리자에 의해 신청이 중단된 상태입니다.");
+            e.code = "PAUSED";
+            throw e;
+          }
+          if (!data.settings.startTimeMs || now < data.settings.startTimeMs) {
+            const e = new Error("아직 신청 시작 시간이 되지 않았습니다.");
+            e.code = "NOT_STARTED";
+            throw e;
+          }
+
+          if (!data.users || !data.users[studentId]) {
+            throw new Error("계정 정보가 초기화되었습니다. 로그아웃 후 다시 로그인해주세요.");
+          }
+
+          let oldSlotId = null;
+          TIME_SLOTS.forEach((s) => {
+            const arr = data.slots[s.id]?.students || [];
+            if (arr.some((st) => st.studentId === studentId)) {
+              oldSlotId = s.id;
+            }
+          });
+
+          if (oldSlotId === targetSlotId) {
+            const e = new Error("이미 신청한 시간입니다.");
+            e.code = "SAME_SLOT";
+            throw e;
+          }
+
+          const targetList = (data.slots[targetSlotId]?.students || []).filter((st) => st.studentId !== studentId);
+          if (targetList.length >= slotMeta.capacity) {
+            const e = new Error("SLOT_FULL");
+            e.code = "SLOT_FULL";
+            e.slotMeta = slotMeta;
+            e.wasChange = Boolean(oldSlotId);
+            throw e;
+          }
+
+          if (oldSlotId) {
+            data.slots[oldSlotId].students = (data.slots[oldSlotId].students || []).filter((st) => st.studentId !== studentId);
+          }
+          targetList.push({ studentId, name, appliedAt: now });
+          data.slots[targetSlotId] = { ...slotMeta, students: targetList };
+          if (data.users[studentId]) {
+            data.users[studentId].slotId = targetSlotId;
+          }
+          saveDemoDb(data);
+          return { wasChange: Boolean(oldSlotId), slotMeta };
+        }
+
+        // Firebase Firestore 원자적 트랜잭션 (동시 접속 선착순 5명 엄격 보장)
+        const settingsRef = db.collection("config").doc("settings");
+        const userRef = db.collection("users").doc(studentId);
+        const targetRef = db.collection("slots").doc(targetSlotId);
+
+        let wasChange = false;
+
+        await db.runTransaction(async (tx) => {
+          const [settingsDoc, userDoc, targetDoc] = await Promise.all([
+            tx.get(settingsRef),
+            tx.get(userRef),
+            tx.get(targetRef)
+          ]);
+
+          const settingsData = settingsDoc.exists ? settingsDoc.data() : {};
+          const now = getNowMs();
+
+          if (settingsData.isPaused) {
+            const e = new Error("현재 관리자에 의해 신청이 중단된 상태입니다.");
+            e.code = "PAUSED";
+            throw e;
+          }
+          if (typeof settingsData.startTimeMs !== "number" || now < settingsData.startTimeMs) {
+            const e = new Error("아직 신청 시작 시간이 되지 않았습니다.");
+            e.code = "NOT_STARTED";
+            throw e;
+          }
+
+          if (!userDoc.exists) {
+            throw new Error("계정 정보가 초기화되었습니다. 로그아웃 후 다시 로그인해주세요.");
+          }
+
+          const currentSlotId = userDoc.data().slotId || null;
+          const rawTargetStudents = targetDoc.exists && Array.isArray(targetDoc.data().students)
+            ? targetDoc.data().students
+            : [];
+
+          if (rawTargetStudents.some((st) => st.studentId === studentId)) {
+            const e = new Error("이미 신청한 상담 시간입니다.");
+            e.code = "SAME_SLOT";
+            throw e;
+          }
+
+          let oldRef = null;
+          let oldDoc = null;
+          if (currentSlotId && currentSlotId !== targetSlotId && SLOT_MAP[currentSlotId]) {
+            oldRef = db.collection("slots").doc(currentSlotId);
+            oldDoc = await tx.get(oldRef);
+          }
+
+          const targetStudents = rawTargetStudents.filter((st) => st.studentId !== studentId);
+
+          if (targetStudents.length >= slotMeta.capacity) {
+            const e = new Error("SLOT_FULL");
+            e.code = "SLOT_FULL";
+            e.slotMeta = slotMeta;
+            e.wasChange = Boolean(currentSlotId);
+            throw e;
+          }
+
+          // 기존 타임에서 제거 (시간 변경인 경우)
+          if (oldRef && oldDoc && oldDoc.exists) {
+            const oldStudents = Array.isArray(oldDoc.data().students)
+              ? oldDoc.data().students.filter((st) => st.studentId !== studentId)
+              : [];
+            tx.set(oldRef, {
+              ...SLOT_MAP[currentSlotId],
+              students: oldStudents
+            });
+            wasChange = true;
+          }
+
+          // 새 타임에 추가
+          targetStudents.push({
+            studentId,
+            name,
+            appliedAt: now
+          });
+
+          tx.set(targetRef, {
+            ...slotMeta,
+            students: targetStudents
+          });
+
+          tx.set(userRef, {
+            slotId: targetSlotId,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        });
+
+        return { wasChange, slotMeta };
+      },
+
+      async cancelStudentReservation(studentId, slotId) {
+        if (IS_DEMO_MODE) {
+          const data = getDemoDb();
+          TIME_SLOTS.forEach((s) => {
+            if (data.slots[s.id]?.students) {
+              data.slots[s.id].students = data.slots[s.id].students.filter((st) => st.studentId !== studentId);
+            }
+          });
+          if (data.users[studentId]) {
+            data.users[studentId].slotId = null;
+          }
+          saveDemoDb(data);
+          return;
+        }
+
+        const userRef = db.collection("users").doc(studentId);
+        const slotRef = db.collection("slots").doc(slotId);
+
+        await db.runTransaction(async (tx) => {
+          const [slotDoc, userDoc] = await Promise.all([tx.get(slotRef), tx.get(userRef)]);
+          if (slotDoc.exists) {
+            const students = Array.isArray(slotDoc.data().students)
+              ? slotDoc.data().students.filter((st) => st.studentId !== studentId)
+              : [];
+            tx.set(slotRef, {
+              ...SLOT_MAP[slotId],
+              students
+            });
+          }
+          if (userDoc.exists && userDoc.data().slotId === slotId) {
+            tx.update(userRef, {
+              slotId: null,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+        });
+      },
+
+      async updateSettings(patch) {
+        if (IS_DEMO_MODE) {
+          const data = getDemoDb();
+          data.settings = { ...data.settings, ...patch };
+          saveDemoDb(data);
+          return;
+        }
+        await db.collection("config").doc("settings").set(
+          { ...patch, updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
+          { merge: true }
+        );
+      },
+
+      async resetStudentPassword(studentId) {
+        const initHash = sha256(INITIAL_PASSWORD);
+        if (IS_DEMO_MODE) {
+          const data = getDemoDb();
+          if (data.users[studentId]) {
+            data.users[studentId].passwordHash = initHash;
+            data.users[studentId].passwordReset = true;
+            saveDemoDb(data);
+          }
+          return;
+        }
+        await db.collection("users").doc(studentId).update({
+          passwordHash: initHash,
+          passwordReset: true,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      },
+
+      async resetAllReservations(includeUsers) {
+        if (IS_DEMO_MODE) {
+          const data = getDemoDb();
+          data.slots = createEmptySlotsMap();
+          if (includeUsers) {
+            data.users = {};
+          } else {
+            Object.values(data.users).forEach((u) => { u.slotId = null; });
+          }
+          saveDemoDb(data);
+          return;
+        }
+
+        // 모든 슬롯 초기화
+        const batch = db.batch();
+        TIME_SLOTS.forEach((slot) => {
+          const ref = db.collection("slots").doc(slot.id);
+          batch.set(ref, { ...slot, students: [] });
+        });
+        await batch.commit();
+
+        // 사용자 문서 정리 (400개 단위 배치 처리)
+        const usersSnap = await db.collection("users").get();
+        const docs = usersSnap.docs;
+        for (let i = 0; i < docs.length; i += 400) {
+          const userBatch = db.batch();
+          docs.slice(i, i + 400).forEach((d) => {
+            if (includeUsers) {
+              userBatch.delete(d.ref);
+            } else {
+              userBatch.update(d.ref, { slotId: null });
+            }
+          });
+          await userBatch.commit();
+        }
+      }
+    };
+
+    // =========================================================================
+    // 상태 계산 헬퍼
+    // =========================================================================
+    function getWindowStatus() {
+      const { startTimeMs, isPaused } = state.settings;
+      if (isPaused) {
+        return { status: "PAUSED", remainingMs: 0 };
+      }
+      if (typeof startTimeMs !== "number") {
+        return { status: "NOT_SET", remainingMs: 0 };
+      }
+      const diff = startTimeMs - getNowMs();
+      if (diff > 0) {
+        return { status: "WAITING", remainingMs: diff };
+      }
+      return { status: "OPEN", remainingMs: 0 };
+    }
+
+    function findMySlotId() {
+      if (!state.user || state.user.role !== "student") return null;
+      for (const slot of TIME_SLOTS) {
+        const list = state.slots[slot.id]?.students || [];
+        if (list.some((st) => st.studentId === state.user.studentId)) {
+          return slot.id;
+        }
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 화면 전환 및 렌더링
+    // =========================================================================
+    function showView(viewName) {
+      document.getElementById("loginView").classList.toggle("hidden", viewName !== "login");
+      document.getElementById("changePasswordView").classList.toggle("hidden", viewName !== "changePassword");
+      document.getElementById("studentView").classList.toggle("hidden", viewName !== "student");
+      document.getElementById("adminView").classList.toggle("hidden", viewName !== "admin");
+
+      const headerUserBox = document.getElementById("headerUserBox");
+      if (viewName === "login" || viewName === "changePassword" || !state.user) {
+        headerUserBox.classList.add("hidden");
+      } else {
+        headerUserBox.classList.remove("hidden");
+        document.getElementById("headerUserName").textContent =
+          state.user.role === "admin" ? "관리자" : `${state.user.name} 학생`;
+        document.getElementById("headerUserSub").textContent =
+          state.user.role === "admin" ? `관리자 계정 (${state.user.studentId})` : `학번 ${state.user.studentId}`;
+      }
+    }
+
+    function renderCurrentView() {
+      if (!state.user) return;
+      if (state.user.role === "admin") {
+        renderAdminView();
+      } else {
+        renderStudentView();
+      }
+    }
+
+    function renderStudentView() {
+      // 1. 공지사항
+      const noticeBox = document.getElementById("studentNoticeBox");
+      const noticeText = document.getElementById("studentNoticeText");
+      if (state.settings.notice && state.settings.notice.trim()) {
+        noticeText.textContent = state.settings.notice.trim();
+        noticeBox.classList.remove("hidden");
+      } else {
+        noticeBox.classList.add("hidden");
+      }
+
+      // 2. 내 예약 현황
+      const mySlotId = findMySlotId();
+      const myBanner = document.getElementById("myReservationBanner");
+      const myText = document.getElementById("myReservationText");
+      const guideText = document.getElementById("studentGuideText");
+
+      if (mySlotId) {
+        const s = SLOT_MAP[mySlotId];
+        myBanner.classList.remove("hidden");
+        myText.textContent = `현재 신청된 시간: ${s.label} (${s.time}) — 다른 시간을 선택하고 버튼을 누르면 변경할 수 있습니다.`;
+        guideText.textContent = "시간을 변경하려면 다른 타임을 선택한 뒤 '상담 시간 변경' 버튼을 눌러주세요.";
+        if (state.selectedSlotId === mySlotId) {
+          state.selectedSlotId = null;
+        }
+      } else {
+        myBanner.classList.add("hidden");
+        guideText.textContent = "원하는 시간을 선택한 뒤 아래의 '상담 신청' 버튼을 눌러주세요. (각 타임 선착순 5명)";
+      }
+
+      // 3. 타임 슬롯 카드 렌더링
+      const grid = document.getElementById("studentSlotGrid");
+      grid.innerHTML = TIME_SLOTS.map((slot) => {
+        const slotData = state.slots[slot.id] || { ...slot, students: [] };
+        const count = slotData.students.length;
+        const isFull = count >= slot.capacity;
+        const isMine = mySlotId === slot.id;
+        const isSelected = state.selectedSlotId === slot.id;
+        const remain = Math.max(0, slot.capacity - count);
+
+        let badgeClass = "avail";
+        let badgeText = `잔여 ${remain}명`;
+        if (isMine) {
+          badgeClass = "mine";
+          badgeText = "내 신청";
+        } else if (isFull) {
+          badgeClass = "full";
+          badgeText = "마감";
+        } else if (remain === 1) {
+          badgeClass = "low";
+          badgeText = "잔여 1명";
+        }
+
+        const dotsHtml = Array.from({ length: slot.capacity }, (_, idx) =>
+          `<span class="seat-dot ${idx < count ? "filled" : ""}"></span>`
+        ).join("");
+
+        const cardClasses = [
+          "slot-card",
+          isMine ? "my-slot" : "",
+          isFull ? "full" : "",
+          isSelected ? "selected" : ""
+        ].filter(Boolean).join(" ");
+
+        return `
+          <button type="button" class="${cardClasses}" data-slot-id="${slot.id}">
+            <div class="slot-top">
+              <span class="slot-label">${escapeHtml(slot.label)}</span>
+              <span class="slot-badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="slot-time">${escapeHtml(slot.time)}</div>
+            <div class="slot-meter-row">
+              <div class="seat-dots">${dotsHtml}</div>
+              <span class="slot-count">${count} / ${slot.capacity}명</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      // 슬롯 선택 클릭 이벤트 바인딩
+      grid.querySelectorAll(".slot-card").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const slotId = btn.getAttribute("data-slot-id");
+          if (slotId === mySlotId) {
+            showToast("현재 신청되어 있는 상담 시간입니다.");
+            return;
+          }
+          state.selectedSlotId = slotId;
+          renderStudentView();
+        });
+      });
+
+      // 4. 하단 선택 요약 및 버튼/타이머 갱신
+      updateStudentActionBarAndClock();
+    }
+
+    // 250ms마다 호출되어 타이머와 버튼 활성화 상태만 가볍게 갱신 (DOM 리렌더링 깜빡임 방지)
+    function updateStudentActionBarAndClock() {
+      if (!state.user || state.user.role !== "student") return;
+
+      const win = getWindowStatus();
+      const mySlotId = findMySlotId();
+
+      // 대기 -> 오픈 전환 시 토스트 안내
+      if (state.lastWindowStatus === "WAITING" && win.status === "OPEN") {
+        showToast("🔔 상담 신청이 시작되었습니다! 지금 신청하세요.");
+      }
+      state.lastWindowStatus = win.status;
+
+      const banner = document.getElementById("windowBanner");
+      const titleEl = document.getElementById("windowStatusTitle");
+      const descEl = document.getElementById("windowStatusDesc");
+      const countdownBox = document.getElementById("countdownBox");
+      const countdownText = document.getElementById("countdownText");
+      const cancelMyBtn = document.getElementById("cancelMySlotBtn");
+
+      if (win.status === "NOT_SET") {
+        banner.className = "status-banner waiting";
+        titleEl.textContent = "⏳ 신청 시작 시간 설정 대기 중";
+        descEl.textContent = "관리자가 신청 시작 시간을 설정하면 이곳에 안내됩니다. 잠시 후 다시 확인해주세요.";
+        countdownBox.classList.add("hidden");
+      } else if (win.status === "PAUSED") {
+        banner.className = "status-banner paused";
+        titleEl.textContent = "⛔ 신청이 일시 마감(중단)되었습니다";
+        descEl.textContent = "현재는 신규 신청이나 시간 변경을 할 수 없습니다.";
+        countdownBox.classList.add("hidden");
+      } else if (win.status === "WAITING") {
+        banner.className = "status-banner waiting";
+        titleEl.textContent = "⏳ 아직 신청 시작 전입니다";
+        descEl.textContent = `시작 시각: ${formatKoreanDateTime(state.settings.startTimeMs)} (시작 시간이 되면 버튼이 자동으로 활성화됩니다)`;
+        countdownBox.classList.remove("hidden");
+        countdownText.textContent = formatCountdown(win.remainingMs);
+      } else {
+        banner.className = "status-banner open";
+        titleEl.textContent = "🟢 상담 신청이 진행 중입니다";
+        descEl.textContent = `시작 시각: ${formatKoreanDateTime(state.settings.startTimeMs)} · 선착순 마감`;
+        countdownBox.classList.add("hidden");
+      }
+
+      if (cancelMyBtn) {
+        cancelMyBtn.disabled = win.status !== "OPEN" || state.isSubmitting;
+      }
+
+      const summaryEl = document.getElementById("selectionSummary");
+      const submitBtn = document.getElementById("applySubmitBtn");
+      const selectedMeta = state.selectedSlotId ? SLOT_MAP[state.selectedSlotId] : null;
+      const isChangeMode = Boolean(mySlotId);
+
+      if (selectedMeta) {
+        summaryEl.innerHTML = `선택한 시간: <strong>${escapeHtml(selectedMeta.label)} (${escapeHtml(selectedMeta.time)})</strong>`;
+      } else if (isChangeMode) {
+        summaryEl.textContent = "변경할 다른 상담 시간을 선택해주세요.";
+      } else {
+        summaryEl.textContent = "위에서 원하는 상담 시간을 선택해주세요.";
+      }
+
+      if (state.isSubmitting) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "처리 중...";
+      } else if (win.status === "WAITING") {
+        submitBtn.disabled = true;
+        submitBtn.textContent = `신청 시작 전 (${formatCountdown(win.remainingMs)})`;
+      } else if (win.status === "NOT_SET") {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "시작 시간 대기 중";
+      } else if (win.status === "PAUSED") {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "신청 중단됨";
+      } else {
+        submitBtn.disabled = !selectedMeta;
+        submitBtn.textContent = isChangeMode ? "상담 시간 변경" : "상담 신청";
+      }
+    }
+
+    function renderAdminView() {
+      // 1. 통계 계산
+      let totalApplied = 0;
+      let totalCapacity = 0;
+      let fullSlots = 0;
+
+      TIME_SLOTS.forEach((slot) => {
+        const count = (state.slots[slot.id]?.students || []).length;
+        totalApplied += count;
+        totalCapacity += slot.capacity;
+        if (count >= slot.capacity) fullSlots += 1;
+      });
+
+      document.getElementById("adminStatTotal").textContent = `${totalApplied} / ${totalCapacity}명`;
+      document.getElementById("adminStatFullSlots").textContent = `마감 타임 ${fullSlots} / ${TIME_SLOTS.length}개`;
+      document.getElementById("adminStatUsers").textContent = `${state.users.length}명`;
+
+      // 2. 입력값 반영 (사용자가 편집 중이 아닐 때만)
+      const startInput = document.getElementById("adminStartTimeInput");
+      if (document.activeElement !== startInput) {
+        startInput.value = state.settings.startTimeMs
+          ? toDatetimeLocalValue(state.settings.startTimeMs)
+          : "";
+      }
+      const noticeInput = document.getElementById("adminNoticeInput");
+      if (document.activeElement !== noticeInput) {
+        noticeInput.value = state.settings.notice || "";
+      }
+
+      const pauseBtn = document.getElementById("togglePauseBtn");
+      if (state.settings.isPaused) {
+        pauseBtn.textContent = "신청 재개하기";
+        pauseBtn.className = "btn btn-success btn-sm";
+      } else {
+        pauseBtn.textContent = "신청 일시중단";
+        pauseBtn.className = "btn btn-warning-soft btn-sm";
+      }
+
+      updateAdminStatusCard();
+
+      // 3. 타임별 신청 명단 렌더링
+      const slotGrid = document.getElementById("adminSlotGrid");
+      slotGrid.innerHTML = TIME_SLOTS.map((slot) => {
+        const students = state.slots[slot.id]?.students || [];
+        const isFull = students.length >= slot.capacity;
+        const badgeHtml = `<span class="slot-badge ${isFull ? "full" : "avail"}">${students.length} / ${slot.capacity}명${isFull ? " (마감)" : ""}</span>`;
+
+        const listHtml = students.length === 0
+          ? `<li class="empty-slot-msg">아직 신청한 학생이 없습니다.</li>`
+          : students.map((st, idx) => `
+              <li class="admin-student-item">
+                <div class="student-info">
+                  <span class="rank-num">${idx + 1}</span>
+                  <strong>${escapeHtml(st.studentId)}</strong>
+                  <span>${escapeHtml(st.name)}</span>
+                  <span class="applied-at">${formatTimeHMS(st.appliedAt)}</span>
+                </div>
+                <button type="button" class="btn btn-danger-soft btn-xs admin-cancel-btn"
+                  data-student-id="${escapeHtml(st.studentId)}"
+                  data-student-name="${escapeHtml(st.name)}"
+                  data-slot-id="${slot.id}">취소</button>
+              </li>
+            `).join("");
+
+        return `
+          <div class="admin-slot-card">
+            <div class="admin-slot-head">
+              <div>
+                <span class="title">${escapeHtml(slot.label)}</span>
+                <span class="time">${escapeHtml(slot.time)}</span>
+              </div>
+              ${badgeHtml}
+            </div>
+            <ul class="admin-student-list">${listHtml}</ul>
+          </div>
+        `;
+      }).join("");
+
+      slotGrid.querySelectorAll(".admin-cancel-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const sid = btn.getAttribute("data-student-id");
+          const sname = btn.getAttribute("data-student-name");
+          const slotId = btn.getAttribute("data-slot-id");
+          const ok = await showModal({
+            type: "warning",
+            title: "학생 신청 취소",
+            message: `${sid} ${sname} 학생의 ${SLOT_MAP[slotId].label} 신청을 취소하시겠습니까?`,
+            confirmText: "취소 처리",
+            cancelText: "닫기"
+          });
+          if (!ok) return;
+          try {
+            await Backend.cancelStudentReservation(sid, slotId);
+            showToast(`${sname} 학생의 신청이 취소되었습니다.`);
+          } catch (err) {
+            showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
+          }
+        });
+      });
+
+      // 4. 등록 학생 테이블 렌더링
+      const tbody = document.getElementById("adminUserTableBody");
+      if (state.users.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">등록된 학생이 없습니다.</td></tr>`;
+      } else {
+        // 슬롯 기준으로 실제 예약 확인
+        const studentSlotLookup = {};
+        TIME_SLOTS.forEach((slot) => {
+          (state.slots[slot.id]?.students || []).forEach((st) => {
+            studentSlotLookup[st.studentId] = slot;
+          });
+        });
+
+        tbody.innerHTML = state.users.map((u) => {
+          const reservedSlot = studentSlotLookup[u.studentId];
+          const slotText = reservedSlot
+            ? `<span style="color:var(--success); font-weight:700;">${escapeHtml(reservedSlot.label)} (${escapeHtml(reservedSlot.time)})</span>`
+            : `<span style="color:var(--text-muted);">미신청</span>`;
+          const pwText = u.passwordReset
+            ? `<span style="color:var(--warning); font-weight:700;">초기화됨 (초기비번 1234)</span>`
+            : `변경 완료`;
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(u.studentId)}</strong></td>
+              <td>${escapeHtml(u.name)}</td>
+              <td>${slotText}</td>
+              <td>${pwText}</td>
+              <td>
+                <button type="button" class="btn btn-outline btn-xs admin-pw-reset-btn"
+                  data-student-id="${escapeHtml(u.studentId)}"
+                  data-student-name="${escapeHtml(u.name)}"
+                  ${u.passwordReset ? "disabled" : ""}>비번 초기화</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll(".admin-pw-reset-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const sid = btn.getAttribute("data-student-id");
+            const sname = btn.getAttribute("data-student-name");
+            const ok = await showModal({
+              type: "info",
+              title: "비밀번호 초기화",
+              message: `${sid} ${sname} 학생의 비밀번호를 초기 비밀번호(${INITIAL_PASSWORD})로 초기화할까요?\n다음 로그인 시 ${INITIAL_PASSWORD}로 접속해 새 비밀번호로 변경할 수 있습니다. (기존 상담 신청은 유지됩니다)`,
+              confirmText: "초기화",
+              cancelText: "취소"
+            });
+            if (!ok) return;
+            try {
+              await Backend.resetStudentPassword(sid);
+              showToast(`${sname} 학생의 비밀번호가 초기화되었습니다.`);
+            } catch (err) {
+              showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
+            }
+          });
+        });
+      }
+    }
+
+    function updateAdminStatusCard() {
+      if (!state.user || state.user.role !== "admin") return;
+      const win = getWindowStatus();
+      const statusEl = document.getElementById("adminStatStatus");
+      const subEl = document.getElementById("adminStatCountdown");
+
+      if (win.status === "PAUSED") {
+        statusEl.textContent = "일시 중단됨";
+        statusEl.style.color = "var(--danger)";
+        subEl.textContent = "학생 신청 차단 중";
+      } else if (win.status === "NOT_SET") {
+        statusEl.textContent = "시작 시간 미설정";
+        statusEl.style.color = "var(--warning)";
+        subEl.textContent = "아래에서 시작 시간을 설정하세요";
+      } else if (win.status === "WAITING") {
+        statusEl.textContent = "시작 대기 중";
+        statusEl.style.color = "var(--warning)";
+        subEl.textContent = `시작까지 ${formatCountdown(win.remainingMs)} (${formatKoreanDateTime(state.settings.startTimeMs)})`;
+      } else {
+        statusEl.textContent = "신청 진행 중";
+        statusEl.style.color = "var(--success)";
+        subEl.textContent = `시작: ${formatKoreanDateTime(state.settings.startTimeMs)}`;
+      }
+    }
+
+    // =========================================================================
+    // 이벤트 핸들러: 로그인 / 로그아웃
+    // =========================================================================
+    const loginForm = document.getElementById("loginForm");
+    const loginErrorEl = document.getElementById("loginError");
+
+    function showLoginError(msg) {
+      loginErrorEl.textContent = msg;
+      loginErrorEl.classList.remove("hidden");
+    }
+
+    function hideLoginError() {
+      loginErrorEl.classList.add("hidden");
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideLoginError();
+
+      const studentId = document.getElementById("loginStudentId").value.trim();
+      const name = document.getElementById("loginName").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+
+      if (!studentId || !name || !password) {
+        showLoginError("학번, 이름, 비밀번호를 모두 입력해주세요.");
+        return;
+      }
+
+      if (!/^[a-zA-Z0-9_-]{1,20}$/.test(studentId)) {
+        showLoginError("학번은 숫자(또는 영문)로만 입력해주세요.");
+        return;
+      }
+
+      const submitBtn = document.getElementById("loginSubmitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "로그인 중...";
+
+      try {
+        // 관리자 계정 확인
+        if (studentId === ADMIN_ACCOUNT.studentId) {
+          if (name === ADMIN_ACCOUNT.name && password === ADMIN_ACCOUNT.password) {
+            state.user = { role: "admin", studentId, name };
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify({ role: "admin", studentId, name }));
+            await Backend.syncAdminServerClock();
+            showView("admin");
+            Backend.subscribe("admin");
+            showToast("관리자 모드로 로그인했습니다.");
+            return;
+          } else {
+            showLoginError("관리자 계정의 이름 또는 비밀번호가 올바르지 않습니다.");
+            return;
+          }
+        }
+
+        // 학생 로그인 확인
+        const res = await Backend.loginStudent(studentId, name, password);
+
+        // 첫 로그인 또는 관리자 초기화 후 -> 비밀번호 변경 화면으로 이동
+        if (res.status === "need_password_change") {
+          state.pendingPwChange = { studentId, name, mode: res.mode };
+          document.getElementById("changePasswordForm").reset();
+          hidePwChangeError();
+          document.getElementById("pwChangeSubtitle").textContent =
+            res.mode === "password_reset"
+              ? `${studentId} ${name} 학생 — 비밀번호가 초기화되었습니다. 새로 사용할 비밀번호를 설정해주세요.`
+              : `${studentId} ${name} 학생 — 처음 로그인하셨습니다. 본인이 사용할 새 비밀번호로 변경해주세요.`;
+          showView("changePassword");
+          document.getElementById("newPasswordInput").focus();
+          return;
+        }
+
+        state.user = { role: "student", studentId, name };
+        state.selectedSlotId = null;
+        state.lastWindowStatus = null;
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ role: "student", studentId, name }));
+
+        showView("student");
+        Backend.subscribe("student");
+        showToast(`${name} 학생, 환영합니다!`);
+      } catch (err) {
+        showLoginError(formatFriendlyError(err));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "로그인";
+      }
+    });
+
+    // 첫 로그인 / 초기화 후 비밀번호 변경 처리
+    const changePasswordForm = document.getElementById("changePasswordForm");
+    const pwChangeErrorEl = document.getElementById("pwChangeError");
+
+    function showPwChangeError(msg) {
+      pwChangeErrorEl.textContent = msg;
+      pwChangeErrorEl.classList.remove("hidden");
+    }
+
+    function hidePwChangeError() {
+      pwChangeErrorEl.classList.add("hidden");
+    }
+
+    changePasswordForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hidePwChangeError();
+
+      if (!state.pendingPwChange) {
+        showView("login");
+        return;
+      }
+
+      const newPw = document.getElementById("newPasswordInput").value.trim();
+      const confirmPw = document.getElementById("confirmPasswordInput").value.trim();
+
+      if (!newPw || !confirmPw) {
+        showPwChangeError("새 비밀번호와 확인 비밀번호를 모두 입력해주세요.");
+        return;
+      }
+      if (newPw.length < 4) {
+        showPwChangeError("새 비밀번호는 4자 이상으로 입력해주세요.");
+        return;
+      }
+      if (newPw === INITIAL_PASSWORD) {
+        showPwChangeError(`초기 비밀번호(${INITIAL_PASSWORD})는 사용할 수 없습니다. 다른 비밀번호를 입력해주세요.`);
+        return;
+      }
+      if (newPw !== confirmPw) {
+        showPwChangeError("새 비밀번호와 확인 비밀번호가 일치하지 않습니다.");
+        return;
+      }
+
+      const submitBtn = document.getElementById("pwChangeSubmitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "변경 중...";
+
+      try {
+        const { studentId, name } = state.pendingPwChange;
+        await Backend.completePasswordChange(studentId, name, newPw);
+
+        state.pendingPwChange = null;
+        state.user = { role: "student", studentId, name };
+        state.selectedSlotId = null;
+        state.lastWindowStatus = null;
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ role: "student", studentId, name }));
+
+        changePasswordForm.reset();
+        showView("student");
+        Backend.subscribe("student");
+        showToast("비밀번호 변경이 완료되었습니다! 다음부터 새 비밀번호로 로그인하세요.");
+      } catch (err) {
+        showPwChangeError(formatFriendlyError(err));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "비밀번호 변경 후 입장하기";
+      }
+    });
+
+    document.getElementById("pwChangeCancelBtn").addEventListener("click", () => {
+      state.pendingPwChange = null;
+      changePasswordForm.reset();
+      hidePwChangeError();
+      document.getElementById("loginPassword").value = "";
+      showView("login");
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      Backend.unsubscribeAll();
+      state.user = null;
+      state.pendingPwChange = null;
+      state.selectedSlotId = null;
+      state.lastWindowStatus = null;
+      sessionStorage.removeItem(SESSION_KEY);
+      loginForm.reset();
+      hideLoginError();
+      showView("login");
+      showToast("로그아웃되었습니다.");
+    });
+
+    // =========================================================================
+    // 이벤트 핸들러: 학생 상담 신청 / 시간 변경 / 취소
+    // =========================================================================
+    document.getElementById("applySubmitBtn").addEventListener("click", async () => {
+      if (!state.user || state.user.role !== "student" || state.isSubmitting) return;
+
+      const win = getWindowStatus();
+      if (win.status !== "OPEN") {
+        await showModal({
+          type: "warning",
+          title: "신청 불가",
+          message: win.status === "WAITING"
+            ? "아직 신청 시작 시간이 되지 않았습니다. 시작 시간 이후에 신청해주세요."
+            : "현재는 신청할 수 없는 상태입니다."
+        });
+        return;
+      }
+
+      if (!state.selectedSlotId) {
+        await showModal({
+          type: "info",
+          title: "시간 선택 필요",
+          message: "먼저 원하는 상담 시간을 선택해주세요."
+        });
+        return;
+      }
+
+      const targetSlotId = state.selectedSlotId;
+      state.isSubmitting = true;
+      updateStudentActionBarAndClock();
+
+      try {
+        const { wasChange, slotMeta } = await Backend.applyOrChangeSlot(
+          state.user.studentId,
+          state.user.name,
+          targetSlotId
+        );
+        state.selectedSlotId = null;
+        renderStudentView();
+        await showModal({
+          type: "success",
+          title: wasChange ? "상담 시간 변경 완료" : "상담 신청 완료",
+          message: wasChange
+            ? `상담 시간이 [${slotMeta.label} (${slotMeta.time})]으로 변경되었습니다.`
+            : `[${slotMeta.label} (${slotMeta.time})] 상담 신청이 완료되었습니다.`
+        });
+      } catch (err) {
+        if (err?.code === "SLOT_FULL") {
+          const meta = err.slotMeta || SLOT_MAP[targetSlotId];
+          const extra = err.wasChange ? "\n(기존에 신청된 시간은 그대로 유지됩니다.)" : "";
+          await showModal({
+            type: "warning",
+            title: "인원 초과 (마감)",
+            message: `선택하신 ${meta.label}(${meta.time})은 이미 5명 정원이 마감되었습니다.\n인원 초과로 신청할 수 없으니 다른 시간을 선택해주세요.${extra}`
+          });
+        } else {
+          await showModal({
+            type: "warning",
+            title: "신청 실패",
+            message: formatFriendlyError(err)
+          });
+        }
+      } finally {
+        state.isSubmitting = false;
+        updateStudentActionBarAndClock();
+      }
+    });
+
+    document.getElementById("cancelMySlotBtn").addEventListener("click", async () => {
+      if (!state.user || state.isSubmitting) return;
+      const mySlotId = findMySlotId();
+      if (!mySlotId) return;
+
+      const slot = SLOT_MAP[mySlotId];
+      const ok = await showModal({
+        type: "warning",
+        title: "상담 신청 취소",
+        message: `신청하신 [${slot.label} (${slot.time})] 상담을 취소하시겠습니까?\n취소 후에는 다시 선착순으로 신청해야 합니다.`,
+        confirmText: "신청 취소",
+        cancelText: "돌아가기"
+      });
+      if (!ok) return;
+
+      state.isSubmitting = true;
+      updateStudentActionBarAndClock();
+      try {
+        await Backend.cancelStudentReservation(state.user.studentId, mySlotId);
+        showToast("상담 신청이 취소되었습니다.");
+      } catch (err) {
+        await showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
+      } finally {
+        state.isSubmitting = false;
+        updateStudentActionBarAndClock();
+      }
+    });
+
+    // =========================================================================
+    // 이벤트 핸들러: 관리자 기능
+    // =========================================================================
+    document.getElementById("saveStartTimeBtn").addEventListener("click", async () => {
+      const val = document.getElementById("adminStartTimeInput").value;
+      const ms = parseDatetimeLocalValue(val);
+      if (!ms) {
+        await showModal({ type: "warning", title: "입력 확인", message: "신청 시작 일시를 선택해주세요." });
+        return;
+      }
+      try {
+        await Backend.updateSettings({ startTimeMs: ms, isPaused: false });
+        showToast(`신청 시작 시간이 설정되었습니다: ${formatKoreanDateTime(ms)}`);
+      } catch (err) {
+        await showModal({ type: "warning", title: "저장 실패", message: formatFriendlyError(err) });
+      }
+    });
+
+    document.getElementById("startNowBtn").addEventListener("click", async () => {
+      const ms = getNowMs();
+      try {
+        await Backend.updateSettings({ startTimeMs: ms, isPaused: false });
+        showToast("지금 즉시 신청이 시작되었습니다!");
+      } catch (err) {
+        await showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
+      }
+    });
+
+    document.getElementById("startIn1MinBtn").addEventListener("click", async () => {
+      const ms = getNowMs() + 60 * 1000;
+      try {
+        await Backend.updateSettings({ startTimeMs: ms, isPaused: false });
+        showToast("1분 뒤 신청이 시작되도록 설정했습니다.");
+      } catch (err) {
+        await showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
+      }
+    });
+
+    document.getElementById("startIn5MinBtn").addEventListener("click", async () => {
+      const ms = getNowMs() + 5 * 60 * 1000;
+      try {
+        await Backend.updateSettings({ startTimeMs: ms, isPaused: false });
+        showToast("5분 뒤 신청이 시작되도록 설정했습니다.");
+      } catch (err) {
+        await showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
+      }
+    });
+
+    document.getElementById("togglePauseBtn").addEventListener("click", async () => {
+      const nextPaused = !state.settings.isPaused;
+      try {
+        await Backend.updateSettings({ isPaused: nextPaused });
+        showToast(nextPaused ? "신청이 일시 중단되었습니다." : "신청이 재개되었습니다.");
+      } catch (err) {
+        await showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
+      }
+    });
+
+    document.getElementById("saveNoticeBtn").addEventListener("click", async () => {
+      const notice = document.getElementById("adminNoticeInput").value.trim();
+      try {
+        await Backend.updateSettings({ notice });
+        showToast("공지사항이 저장되었습니다.");
+      } catch (err) {
+        await showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
+      }
+    });
+
+    document.getElementById("clearNoticeBtn").addEventListener("click", async () => {
+      document.getElementById("adminNoticeInput").value = "";
+      try {
+        await Backend.updateSettings({ notice: "" });
+        showToast("공지사항을 지웠습니다.");
+      } catch (err) {
+        await showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
+      }
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const rows = [["타임", "시간", "순번", "학번", "이름", "신청시각"]];
+      TIME_SLOTS.forEach((slot) => {
+        const students = state.slots[slot.id]?.students || [];
+        students.forEach((st, idx) => {
+          rows.push([
+            slot.label,
+            slot.time,
+            String(idx + 1),
+            st.studentId,
+            st.name,
+            formatKoreanDateTime(st.appliedAt)
+          ]);
+        });
+      });
+
+      if (rows.length === 1) {
+        showToast("다운로드할 신청 내역이 없습니다.");
+        return;
+      }
+
+      const csvContent = "\uFEFF" + rows.map((r) =>
+        r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")
+      ).join("\r\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const now = new Date();
+      a.href = url;
+      a.download = `상담신청명단_${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("엑셀(CSV) 파일이 다운로드되었습니다.");
+    });
+
+    document.getElementById("resetSlotsBtn").addEventListener("click", async () => {
+      const ok = await showModal({
+        type: "warning",
+        title: "신청 명단 초기화",
+        message: "모든 타임(1~6타임)의 상담 신청 명단을 초기화할까요?\n(학생 로그인 계정은 유지됩니다)",
+        confirmText: "초기화",
+        cancelText: "취소"
+      });
+      if (!ok) return;
+      try {
+        await Backend.resetAllReservations(false);
+        showToast("모든 상담 신청 명단이 초기화되었습니다.");
+      } catch (err) {
+        await showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
+      }
+    });
+
+    document.getElementById("resetAllBtn").addEventListener("click", async () => {
+      const ok = await showModal({
+        type: "warning",
+        title: "전체 초기화 (계정 포함)",
+        message: "모든 상담 신청 명단과 등록된 학생 계정을 전부 삭제할까요?\n테스트를 마치고 실제 신청을 시작하기 전에 사용하면 좋습니다.",
+        confirmText: "전체 삭제",
+        cancelText: "취소"
+      });
+      if (!ok) return;
+      try {
+        await Backend.resetAllReservations(true);
+        showToast("신청 명단과 학생 계정이 모두 초기화되었습니다.");
+      } catch (err) {
+        await showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
+      }
+    });
+
+    // =========================================================================
+    // 타이머 루프 & 초기 세션 복원
+    // =========================================================================
+    setInterval(() => {
+      if (!state.user) return;
+      if (state.user.role === "student") {
+        updateStudentActionBarAndClock();
+      } else {
+        updateAdminStatusCard();
+      }
+    }, 250);
+
+    (async function initApp() {
+      const saved = sessionStorage.getItem(SESSION_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.role && parsed.studentId && parsed.name) {
+            state.user = parsed;
+            if (parsed.role === "admin") {
+              await Backend.syncAdminServerClock();
+              showView("admin");
+              Backend.subscribe("admin");
+            } else {
+              const valid = await Backend.syncStudentSession(parsed.studentId);
+              if (!valid) {
+                state.user = null;
+                sessionStorage.removeItem(SESSION_KEY);
+                showView("login");
+                return;
+              }
+              showView("student");
+              Backend.subscribe("student");
+            }
+            return;
+          }
+        } catch (e) {
+          sessionStorage.removeItem(SESSION_KEY);
+        }
+      }
+      showView("login");
+    })();
+  </script>
+</body>
+</html>
