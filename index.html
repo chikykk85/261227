@@ -219,6 +219,7 @@
       color: var(--danger);
       font-size: 0.88rem;
       font-weight: 600;
+      white-space: pre-line;
     }
 
     /* Buttons */
@@ -710,6 +711,141 @@
       flex-wrap: wrap;
     }
 
+    /* Target Roster Section */
+    .stat-card.clickable {
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .stat-card.clickable:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .setting-toggle-row {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .toggle-hint {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+    .target-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-tab {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .filter-tab:hover {
+      background: var(--surface-soft);
+    }
+    .filter-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .target-search {
+      padding: 7px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      min-width: 190px;
+      outline: none;
+      background: var(--surface-soft);
+    }
+    .target-search:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+    .status-pill.done {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+    .status-pill.pending {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+    .status-pill.logged {
+      background: var(--warning-soft);
+      color: #b45309;
+      border: 1px solid var(--warning-border);
+    }
+    .non-target-alert {
+      margin-bottom: 14px;
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      color: #92400e;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+    tr.row-pending {
+      background: #fffafa;
+    }
+    .roster-meta-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
     /* Modal */
     .modal-backdrop {
       position: fixed;
@@ -1006,10 +1142,10 @@
         <div id="adminStatStatus" class="stat-value" style="font-size: 1.2rem;">미설정</div>
         <div id="adminStatCountdown" class="stat-sub">-</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">등록 학생 수</div>
-        <div id="adminStatUsers" class="stat-value">0명</div>
-        <div class="stat-sub">로그인 기록 기준</div>
+      <div id="adminTargetStatCard" class="stat-card clickable" title="대상자 신청 여부 목록으로 이동">
+        <div class="stat-label">대상자 신청 완료</div>
+        <div id="adminStatTargetDone" class="stat-value">0 / 30명</div>
+        <div id="adminStatTargetSub" class="stat-sub">미신청 30명 · 로그인 0명</div>
       </div>
     </div>
 
@@ -1046,6 +1182,14 @@
           </div>
         </div>
       </div>
+
+      <div class="setting-toggle-row">
+        <label class="toggle-label" for="restrictTargetCheckbox">
+          <input id="restrictTargetCheckbox" type="checkbox" />
+          <span>대상자 명단에 있는 학생만 로그인 허용</span>
+        </label>
+        <span class="toggle-hint">체크하면 명단 외 학번·이름 오타 입력 시 로그인이 차단됩니다.</span>
+      </div>
     </section>
 
     <!-- 실시간 타임별 신청 현황 -->
@@ -1056,13 +1200,64 @@
           <p>각 타임별 선착순 신청 학생을 실시간으로 확인하고 관리할 수 있습니다.</p>
         </div>
         <div class="toolbar">
-          <button id="exportCsvBtn" type="button" class="btn btn-success btn-sm">엑셀(CSV) 다운로드</button>
+          <button id="exportCsvBtn" type="button" class="btn btn-success btn-sm">타임별 CSV 다운로드</button>
           <button id="resetSlotsBtn" type="button" class="btn btn-danger-soft btn-sm">신청 명단만 초기화</button>
           <button id="resetAllBtn" type="button" class="btn btn-danger btn-sm">전체 초기화(계정 포함)</button>
         </div>
       </div>
 
       <div id="adminSlotGrid" class="admin-slot-grid"></div>
+    </section>
+
+    <!-- 대상자 명단 신청 여부 확인 (엑셀 명단 연동) -->
+    <section id="adminTargetSection" class="card">
+      <div class="section-head">
+        <div>
+          <h2>
+            📌 대상자 신청 여부 확인
+            <span id="targetRosterBadge" class="roster-meta-badge">12월 27일 진학컨설팅 명단 (30명)</span>
+          </h2>
+          <p>엑셀 명단의 대상자별 신청 완료·미신청 상태를 실시간으로 확인할 수 있습니다.</p>
+        </div>
+        <div class="toolbar">
+          <input id="rosterFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          <button id="uploadRosterBtn" type="button" class="btn btn-outline btn-sm">📂 엑셀/CSV 명단 변경</button>
+          <button id="restoreDefaultRosterBtn" type="button" class="btn btn-outline btn-sm hidden">기본 명단(30명) 복원</button>
+          <button id="copyMissingBtn" type="button" class="btn btn-warning-soft btn-sm">미신청자 명단 복사</button>
+          <button id="exportTargetCsvBtn" type="button" class="btn btn-success btn-sm">대상자 현황 CSV</button>
+        </div>
+      </div>
+
+      <div id="nonTargetAlertBox" class="non-target-alert hidden"></div>
+
+      <div class="target-summary-bar">
+        <div class="filter-tabs" role="tablist">
+          <button id="filterAllBtn" type="button" class="filter-tab active" data-filter="all">전체 (30)</button>
+          <button id="filterPendingBtn" type="button" class="filter-tab" data-filter="pending">미신청 (30)</button>
+          <button id="filterDoneBtn" type="button" class="filter-tab" data-filter="done">신청 완료 (0)</button>
+        </div>
+        <input id="targetSearchInput" type="search" class="target-search" placeholder="학번 또는 이름 검색..." />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>연번</th>
+              <th>학번</th>
+              <th>이름</th>
+              <th>신청 여부</th>
+              <th>신청 타임 / 시간</th>
+              <th>신청 시각</th>
+            </tr>
+          </thead>
+          <tbody id="adminTargetTableBody">
+            <tr>
+              <td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">명단을 불러오는 중...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 등록 학생 계정 관리 (비밀번호 초기화) -->
@@ -1111,9 +1306,10 @@
   <!-- 토스트 메시지 -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <!-- Firebase SDK (Cloud Firestore) -->
+  <!-- Firebase SDK (Cloud Firestore) & SheetJS (엑셀 파일 읽기용) -->
   <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
   <script>
     // =========================================================================
@@ -1138,6 +1334,41 @@
     };
 
     const INITIAL_PASSWORD = "1234";
+
+    // 기본 대상자 명단 (12월 27일 진학컨설팅 명단 30명)
+    const DEFAULT_TARGET_ROSTER_TITLE = "12월 27일 진학컨설팅 명단";
+    const DEFAULT_TARGET_STUDENTS = [
+      { no: 1, studentId: "20108", name: "김하영" },
+      { no: 2, studentId: "20112", name: "박지혜" },
+      { no: 3, studentId: "20116", name: "신서희" },
+      { no: 4, studentId: "20124", name: "전재희" },
+      { no: 5, studentId: "20211", name: "백채은" },
+      { no: 6, studentId: "20303", name: "고민서" },
+      { no: 7, studentId: "20307", name: "김민지" },
+      { no: 8, studentId: "20315", name: "오제인" },
+      { no: 9, studentId: "20405", name: "김유이" },
+      { no: 10, studentId: "20406", name: "김태희" },
+      { no: 11, studentId: "20415", name: "이연수" },
+      { no: 12, studentId: "20420", name: "최서연" },
+      { no: 13, studentId: "20424", name: "최지윤" },
+      { no: 14, studentId: "20501", name: "김도연" },
+      { no: 15, studentId: "20523", name: "최희재" },
+      { no: 16, studentId: "20524", name: "황세빈" },
+      { no: 17, studentId: "20603", name: "김다인" },
+      { no: 18, studentId: "20617", name: "이도경" },
+      { no: 19, studentId: "20622", name: "최연" },
+      { no: 20, studentId: "20701", name: "강제이" },
+      { no: 21, studentId: "20705", name: "길송현" },
+      { no: 22, studentId: "20707", name: "박서빈" },
+      { no: 23, studentId: "20710", name: "박은서" },
+      { no: 24, studentId: "20724", name: "황수아" },
+      { no: 25, studentId: "20821", name: "이해인" },
+      { no: 26, studentId: "20823", name: "차현서" },
+      { no: 27, studentId: "20825", name: "허성아" },
+      { no: 28, studentId: "20905", name: "김진아" },
+      { no: 29, studentId: "20907", name: "박주희" },
+      { no: 30, studentId: "20909", name: "신서윤" }
+    ];
 
     const TIME_SLOTS = [
       { id: "slot_1", order: 1, label: "1타임", time: "9:30~10:20", capacity: 5 },
@@ -1176,6 +1407,13 @@
       document.getElementById("demoBanner").classList.remove("hidden");
     }
 
+    function ensureDb() {
+      if (!db) {
+        throw new Error("Firebase 서버에 연결되지 않았습니다. 인터넷 연결을 확인한 뒤 페이지를 새로고침해주세요.");
+      }
+      return db;
+    }
+
     // =========================================================================
     // 전역 상태 및 서버 시간 보정 (단조 시계 performance.now 기반)
     // =========================================================================
@@ -1185,10 +1423,18 @@
       settings: {
         startTimeMs: null,
         isPaused: false,
-        notice: ""
+        notice: "",
+        restrictToTargetList: false
       },
       slots: createEmptySlotsMap(),
       users: [], // 관리자 화면용
+      targetRosterTitle: DEFAULT_TARGET_ROSTER_TITLE,
+      targetRoster: DEFAULT_TARGET_STUDENTS.map((s) => ({ ...s })),
+      isCustomRoster: false,
+      targetFilter: "all", // 'all' | 'pending' | 'done'
+      targetSearch: "",
+      lastSyncedStartTimeMs: undefined,
+      lastSyncedNotice: undefined,
       selectedSlotId: null,
       isSubmitting: false,
       lastWindowStatus: null,
@@ -1357,6 +1603,12 @@
     let modalResolve = null;
 
     function showModal({ type = "info", title = "알림", message = "", confirmText = "확인", cancelText = null }) {
+      if (modalResolve) {
+        const prev = modalResolve;
+        modalResolve = null;
+        prev(false);
+      }
+
       const backdrop = document.getElementById("modalBackdrop");
       const iconEl = document.getElementById("modalIcon");
       const titleEl = document.getElementById("modalTitle");
@@ -1416,6 +1668,135 @@
     }
 
     // =========================================================================
+    // 엑셀(.xlsx/.xls) 및 CSV 명단 파싱 유틸리티
+    // =========================================================================
+    function parseCsvText(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+      const src = text.replace(/^\uFEFF/, "");
+
+      for (let i = 0; i < src.length; i++) {
+        const ch = src[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (src[i + 1] === '"') {
+              field += '"';
+              i += 1;
+            } else {
+              inQuotes = false;
+            }
+          } else {
+            field += ch;
+          }
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ",") {
+          row.push(field);
+          field = "";
+        } else if (ch === "\r" || ch === "\n") {
+          if (ch === "\r" && src[i + 1] === "\n") i += 1;
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = "";
+        } else {
+          field += ch;
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function parseRosterRows(rows, fallbackTitle) {
+      let headerRowIdx = -1;
+      let idColIdx = -1;
+      let nameColIdx = -1;
+
+      const scanLimit = Math.min(rows.length, 12);
+      for (let r = 0; r < scanLimit; r++) {
+        const cells = (rows[r] || []).map((c) => String(c ?? "").replace(/\s+/g, ""));
+        const foundId = cells.findIndex((c) => c === "학번" || c.includes("학번"));
+        const foundName = cells.findIndex((c) => c === "이름" || c === "성명" || c.includes("이름") || c.includes("성명"));
+        if (foundId !== -1 && foundName !== -1) {
+          headerRowIdx = r;
+          idColIdx = foundId;
+          nameColIdx = foundName;
+          break;
+        }
+      }
+
+      if (headerRowIdx === -1) {
+        throw new Error("파일에서 '학번'과 '이름' 열을 찾을 수 없습니다.\n첫 1~10행 안에 학번, 이름 헤더가 포함되어 있는지 확인해주세요.");
+      }
+
+      // 헤더 위 첫 행에 제목 셀이 있으면 제목으로 사용
+      let title = fallbackTitle;
+      if (headerRowIdx > 0) {
+        const topNonEmpty = (rows[0] || []).map((c) => String(c ?? "").trim()).filter(Boolean);
+        if (topNonEmpty.length === 1 && topNonEmpty[0].length <= 40) {
+          title = topNonEmpty[0];
+        }
+      }
+
+      const seen = new Set();
+      const students = [];
+      for (let r = headerRowIdx + 1; r < rows.length; r++) {
+        const row = rows[r] || [];
+        const rawId = String(row[idColIdx] ?? "").replace(/\s+/g, "");
+        const rawName = String(row[nameColIdx] ?? "").replace(/\s+/g, "");
+        if (!rawId || !rawName) continue;
+        if (rawId === "학번" || rawName === "이름") continue;
+        if (seen.has(rawId)) continue;
+        seen.add(rawId);
+        students.push({
+          no: students.length + 1,
+          studentId: rawId,
+          name: rawName
+        });
+      }
+
+      if (students.length === 0) {
+        throw new Error("파일에서 유효한 대상자(학번·이름) 데이터를 찾지 못했습니다.");
+      }
+
+      return { title, students };
+    }
+
+    async function parseRosterFile(file) {
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      const baseTitle = file.name.replace(/\.[^.]+$/, "") || "업로드된 명단";
+      const buf = await file.arrayBuffer();
+
+      if (ext === "csv") {
+        let text = "";
+        try {
+          text = new TextDecoder("utf-8", { fatal: true }).decode(buf);
+        } catch (e) {
+          text = new TextDecoder("euc-kr").decode(buf);
+        }
+        const rows = parseCsvText(text);
+        return parseRosterRows(rows, baseTitle);
+      }
+
+      if (ext === "xlsx" || ext === "xls") {
+        if (typeof XLSX === "undefined") {
+          throw new Error("엑셀 읽기 라이브러리를 불러오지 못했습니다. CSV 파일로 저장해 올리거나 인터넷 연결을 확인해주세요.");
+        }
+        const wb = XLSX.read(buf, { type: "array" });
+        const firstSheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+        return parseRosterRows(rows, baseTitle);
+      }
+
+      throw new Error("지원하지 않는 파일 형식입니다. 엑셀(.xlsx, .xls) 또는 CSV(.csv) 파일을 선택해주세요.");
+    }
+
+    // =========================================================================
     // 데이터 백엔드 추상화 (Firebase Firestore / 로컬 미리보기 모드)
     // =========================================================================
     function getDemoDb() {
@@ -1426,9 +1807,10 @@
         } catch (e) {}
       }
       const initial = {
-        settings: { startTimeMs: null, isPaused: false, notice: "" },
+        settings: { startTimeMs: null, isPaused: false, notice: "", restrictToTargetList: false },
         slots: createEmptySlotsMap(),
-        users: {}
+        users: {},
+        targetRoster: null
       };
       localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(initial));
       return initial;
@@ -1443,7 +1825,8 @@
       state.settings = {
         startTimeMs: data.settings?.startTimeMs ?? null,
         isPaused: Boolean(data.settings?.isPaused),
-        notice: data.settings?.notice || ""
+        notice: data.settings?.notice || "",
+        restrictToTargetList: Boolean(data.settings?.restrictToTargetList)
       };
       const nextSlots = createEmptySlotsMap();
       TIME_SLOTS.forEach((s) => {
@@ -1456,12 +1839,59 @@
       });
       state.slots = nextSlots;
       state.users = Object.values(data.users || {}).sort((a, b) => a.studentId.localeCompare(b.studentId));
+      if (data.targetRoster && Array.isArray(data.targetRoster.students) && data.targetRoster.students.length > 0) {
+        state.targetRosterTitle = data.targetRoster.title || "업로드된 명단";
+        state.targetRoster = data.targetRoster.students;
+        state.isCustomRoster = true;
+      } else {
+        state.targetRosterTitle = DEFAULT_TARGET_ROSTER_TITLE;
+        state.targetRoster = DEFAULT_TARGET_STUDENTS.map((s) => ({ ...s }));
+        state.isCustomRoster = false;
+      }
       renderCurrentView();
     }
 
     const Backend = {
+      async checkTargetRestriction(studentId, name) {
+        if (IS_DEMO_MODE) {
+          const data = getDemoDb();
+          if (!data.settings?.restrictToTargetList) return;
+          const roster = (data.targetRoster && Array.isArray(data.targetRoster.students) && data.targetRoster.students.length > 0)
+            ? data.targetRoster.students
+            : DEFAULT_TARGET_STUDENTS;
+          const matchById = roster.find((t) => t.studentId === studentId);
+          if (!matchById) {
+            throw new Error("진학컨설팅 신청 대상자 명단에 없는 학번입니다.\n학번을 다시 확인하거나 선생님께 문의하세요.");
+          }
+          if (matchById.name !== name) {
+            throw new Error(`학번 ${studentId}의 대상자 이름과 일치하지 않습니다.\n이름을 정확히 입력했는지 확인해주세요.`);
+          }
+          return;
+        }
+
+        const fdb = ensureDb();
+        const settingsDoc = await fdb.collection("config").doc("settings").get({ source: "server" }).catch(() => fdb.collection("config").doc("settings").get());
+        if (!settingsDoc.exists || !settingsDoc.data()?.restrictToTargetList) return;
+
+        const rosterDoc = await fdb.collection("config").doc("target_roster").get({ source: "server" }).catch(() => fdb.collection("config").doc("target_roster").get());
+        const roster = (rosterDoc.exists && Array.isArray(rosterDoc.data()?.students) && rosterDoc.data().students.length > 0)
+          ? rosterDoc.data().students
+          : DEFAULT_TARGET_STUDENTS;
+
+        const matchById = roster.find((t) => t.studentId === studentId);
+        if (!matchById) {
+          throw new Error("진학컨설팅 신청 대상자 명단에 없는 학번입니다.\n학번을 다시 확인하거나 선생님께 문의하세요.");
+        }
+        if (matchById.name !== name) {
+          throw new Error(`학번 ${studentId}의 대상자 이름과 일치하지 않습니다.\n이름을 정확히 입력했는지 확인해주세요.`);
+        }
+      },
+
       async loginStudent(studentId, name, password) {
         const passwordHash = sha256(password);
+
+        // 대상자 명단 제한 설정이 켜져 있으면 명단 대조
+        await this.checkTargetRestriction(studentId, name);
 
         if (IS_DEMO_MODE) {
           const data = getDemoDb();
@@ -1494,7 +1924,8 @@
         }
 
         // Firebase Firestore 모드
-        const userRef = db.collection("users").doc(studentId);
+        const fdb = ensureDb();
+        const userRef = fdb.collection("users").doc(studentId);
         const doc = await userRef.get({ source: "server" }).catch(() => userRef.get());
 
         if (!doc.exists) {
@@ -1567,8 +1998,9 @@
         }
 
         // Firebase Firestore 모드 (원자적 트랜잭션)
-        const userRef = db.collection("users").doc(studentId);
-        await db.runTransaction(async (tx) => {
+        const fdb = ensureDb();
+        const userRef = fdb.collection("users").doc(studentId);
+        await fdb.runTransaction(async (tx) => {
           const doc = await tx.get(userRef);
           if (!doc.exists) {
             tx.set(userRef, {
@@ -1613,7 +2045,8 @@
           return;
         }
         try {
-          const pingRef = db.collection("config").doc("admin_ping");
+          const fdb = ensureDb();
+          const pingRef = fdb.collection("config").doc("admin_ping");
           await pingRef.set({ pingAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
           const snap = await pingRef.get({ source: "server" });
           const ts = snap.data()?.pingAt;
@@ -1627,12 +2060,14 @@
         if (IS_DEMO_MODE) {
           const data = getDemoDb();
           setServerClock(Date.now());
-          return Boolean(data.users && data.users[studentId]);
+          const u = data.users && data.users[studentId];
+          return Boolean(u && !u.passwordReset);
         }
         try {
-          const userRef = db.collection("users").doc(studentId);
+          const fdb = ensureDb();
+          const userRef = fdb.collection("users").doc(studentId);
           const snap = await userRef.get({ source: "server" });
-          if (!snap.exists) {
+          if (!snap.exists || snap.data()?.passwordReset) {
             return false;
           }
           await userRef.update({ lastSeen: firebase.firestore.FieldValue.serverTimestamp() });
@@ -1662,18 +2097,21 @@
           return;
         }
 
+        const fdb = ensureDb();
+
         // 1. 설정 실시간 구독
-        const unsubSettings = db.collection("config").doc("settings").onSnapshot(
+        const unsubSettings = fdb.collection("config").doc("settings").onSnapshot(
           (doc) => {
             if (doc.exists) {
               const d = doc.data();
               state.settings = {
                 startTimeMs: typeof d.startTimeMs === "number" ? d.startTimeMs : null,
                 isPaused: Boolean(d.isPaused),
-                notice: d.notice || ""
+                notice: d.notice || "",
+                restrictToTargetList: Boolean(d.restrictToTargetList)
               };
             } else {
-              state.settings = { startTimeMs: null, isPaused: false, notice: "" };
+              state.settings = { startTimeMs: null, isPaused: false, notice: "", restrictToTargetList: false };
             }
             renderCurrentView();
           },
@@ -1685,7 +2123,7 @@
         state.unsubscribers.push(unsubSettings);
 
         // 2. 6개 타임 슬롯 실시간 구독
-        const unsubSlots = db.collection("slots").onSnapshot(
+        const unsubSlots = fdb.collection("slots").onSnapshot(
           (snapshot) => {
             const nextSlots = createEmptySlotsMap();
             snapshot.forEach((doc) => {
@@ -1706,9 +2144,9 @@
         );
         state.unsubscribers.push(unsubSlots);
 
-        // 3. 관리자 전용: 등록 학생 목록 구독
+        // 3. 관리자 전용: 등록 학생 목록 & 대상자 명단 구독
         if (role === "admin") {
-          const unsubUsers = db.collection("users").onSnapshot(
+          const unsubUsers = fdb.collection("users").onSnapshot(
             (snapshot) => {
               const list = [];
               snapshot.forEach((doc) => {
@@ -1721,6 +2159,24 @@
             (err) => console.error("Users listener error:", err)
           );
           state.unsubscribers.push(unsubUsers);
+
+          const unsubRoster = fdb.collection("config").doc("target_roster").onSnapshot(
+            (doc) => {
+              if (doc.exists && Array.isArray(doc.data()?.students) && doc.data().students.length > 0) {
+                const d = doc.data();
+                state.targetRosterTitle = d.title || "업로드된 명단";
+                state.targetRoster = d.students;
+                state.isCustomRoster = true;
+              } else {
+                state.targetRosterTitle = DEFAULT_TARGET_ROSTER_TITLE;
+                state.targetRoster = DEFAULT_TARGET_STUDENTS.map((s) => ({ ...s }));
+                state.isCustomRoster = false;
+              }
+              renderAdminView();
+            },
+            (err) => console.error("Roster listener error:", err)
+          );
+          state.unsubscribers.push(unsubRoster);
         }
       },
 
@@ -1789,13 +2245,12 @@
         }
 
         // Firebase Firestore 원자적 트랜잭션 (동시 접속 선착순 5명 엄격 보장)
-        const settingsRef = db.collection("config").doc("settings");
-        const userRef = db.collection("users").doc(studentId);
-        const targetRef = db.collection("slots").doc(targetSlotId);
+        const fdb = ensureDb();
+        const settingsRef = fdb.collection("config").doc("settings");
+        const userRef = fdb.collection("users").doc(studentId);
+        const targetRef = fdb.collection("slots").doc(targetSlotId);
 
-        let wasChange = false;
-
-        await db.runTransaction(async (tx) => {
+        const wasChange = await fdb.runTransaction(async (tx) => {
           const [settingsDoc, userDoc, targetDoc] = await Promise.all([
             tx.get(settingsRef),
             tx.get(userRef),
@@ -1834,9 +2289,14 @@
           let oldRef = null;
           let oldDoc = null;
           if (currentSlotId && currentSlotId !== targetSlotId && SLOT_MAP[currentSlotId]) {
-            oldRef = db.collection("slots").doc(currentSlotId);
+            oldRef = fdb.collection("slots").doc(currentSlotId);
             oldDoc = await tx.get(oldRef);
           }
+
+          const hadInOld = Boolean(
+            oldDoc && oldDoc.exists && Array.isArray(oldDoc.data().students) &&
+            oldDoc.data().students.some((st) => st.studentId === studentId)
+          );
 
           const targetStudents = rawTargetStudents.filter((st) => st.studentId !== studentId);
 
@@ -1844,20 +2304,17 @@
             const e = new Error("SLOT_FULL");
             e.code = "SLOT_FULL";
             e.slotMeta = slotMeta;
-            e.wasChange = Boolean(currentSlotId);
+            e.wasChange = hadInOld;
             throw e;
           }
 
           // 기존 타임에서 제거 (시간 변경인 경우)
-          if (oldRef && oldDoc && oldDoc.exists) {
-            const oldStudents = Array.isArray(oldDoc.data().students)
-              ? oldDoc.data().students.filter((st) => st.studentId !== studentId)
-              : [];
+          if (oldRef && hadInOld) {
+            const oldStudents = oldDoc.data().students.filter((st) => st.studentId !== studentId);
             tx.set(oldRef, {
               ...SLOT_MAP[currentSlotId],
               students: oldStudents
             });
-            wasChange = true;
           }
 
           // 새 타임에 추가
@@ -1876,14 +2333,25 @@
             slotId: targetSlotId,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
+
+          return hadInOld;
         });
 
         return { wasChange, slotMeta };
       },
 
-      async cancelStudentReservation(studentId, slotId) {
+      async cancelStudentReservation(studentId, slotId, { isAdmin = false } = {}) {
         if (IS_DEMO_MODE) {
           const data = getDemoDb();
+          if (!isAdmin) {
+            const now = getNowMs();
+            if (data.settings.isPaused) {
+              throw new Error("현재 관리자에 의해 신청이 중단되어 취소할 수 없습니다.");
+            }
+            if (!data.settings.startTimeMs || now < data.settings.startTimeMs) {
+              throw new Error("아직 신청 시작 시간이 되지 않았습니다.");
+            }
+          }
           TIME_SLOTS.forEach((s) => {
             if (data.slots[s.id]?.students) {
               data.slots[s.id].students = data.slots[s.id].students.filter((st) => st.studentId !== studentId);
@@ -1896,11 +2364,27 @@
           return;
         }
 
-        const userRef = db.collection("users").doc(studentId);
-        const slotRef = db.collection("slots").doc(slotId);
+        const fdb = ensureDb();
+        const settingsRef = fdb.collection("config").doc("settings");
+        const userRef = fdb.collection("users").doc(studentId);
+        const slotRef = fdb.collection("slots").doc(slotId);
 
-        await db.runTransaction(async (tx) => {
-          const [slotDoc, userDoc] = await Promise.all([tx.get(slotRef), tx.get(userRef)]);
+        await fdb.runTransaction(async (tx) => {
+          const reads = [tx.get(slotRef), tx.get(userRef)];
+          if (!isAdmin) reads.push(tx.get(settingsRef));
+          const [slotDoc, userDoc, settingsDoc] = await Promise.all(reads);
+
+          if (!isAdmin) {
+            const settingsData = settingsDoc && settingsDoc.exists ? settingsDoc.data() : {};
+            const now = getNowMs();
+            if (settingsData.isPaused) {
+              throw new Error("현재 관리자에 의해 신청이 중단되어 취소할 수 없습니다.");
+            }
+            if (typeof settingsData.startTimeMs !== "number" || now < settingsData.startTimeMs) {
+              throw new Error("아직 신청 시작 시간이 되지 않았습니다.");
+            }
+          }
+
           if (slotDoc.exists) {
             const students = Array.isArray(slotDoc.data().students)
               ? slotDoc.data().students.filter((st) => st.studentId !== studentId)
@@ -1926,10 +2410,37 @@
           saveDemoDb(data);
           return;
         }
-        await db.collection("config").doc("settings").set(
+        const fdb = ensureDb();
+        await fdb.collection("config").doc("settings").set(
           { ...patch, updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
           { merge: true }
         );
+      },
+
+      async saveTargetRoster(title, students) {
+        if (IS_DEMO_MODE) {
+          const data = getDemoDb();
+          data.targetRoster = { title, students, updatedAt: Date.now() };
+          saveDemoDb(data);
+          return;
+        }
+        const fdb = ensureDb();
+        await fdb.collection("config").doc("target_roster").set({
+          title,
+          students,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      },
+
+      async restoreDefaultTargetRoster() {
+        if (IS_DEMO_MODE) {
+          const data = getDemoDb();
+          data.targetRoster = null;
+          saveDemoDb(data);
+          return;
+        }
+        const fdb = ensureDb();
+        await fdb.collection("config").doc("target_roster").delete();
       },
 
       async resetStudentPassword(studentId) {
@@ -1943,7 +2454,8 @@
           }
           return;
         }
-        await db.collection("users").doc(studentId).update({
+        const fdb = ensureDb();
+        await fdb.collection("users").doc(studentId).update({
           passwordHash: initHash,
           passwordReset: true,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -1963,19 +2475,21 @@
           return;
         }
 
+        const fdb = ensureDb();
+
         // 모든 슬롯 초기화
-        const batch = db.batch();
+        const batch = fdb.batch();
         TIME_SLOTS.forEach((slot) => {
-          const ref = db.collection("slots").doc(slot.id);
+          const ref = fdb.collection("slots").doc(slot.id);
           batch.set(ref, { ...slot, students: [] });
         });
         await batch.commit();
 
         // 사용자 문서 정리 (400개 단위 배치 처리)
-        const usersSnap = await db.collection("users").get();
+        const usersSnap = await fdb.collection("users").get();
         const docs = usersSnap.docs;
         for (let i = 0; i < docs.length; i += 400) {
-          const userBatch = db.batch();
+          const userBatch = fdb.batch();
           docs.slice(i, i + 400).forEach((d) => {
             if (includeUsers) {
               userBatch.delete(d.ref);
@@ -2129,6 +2643,7 @@
       // 슬롯 선택 클릭 이벤트 바인딩
       grid.querySelectorAll(".slot-card").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (state.isSubmitting) return;
           const slotId = btn.getAttribute("data-slot-id");
           if (slotId === mySlotId) {
             showToast("현재 신청되어 있는 상담 시간입니다.");
@@ -2221,6 +2736,129 @@
       }
     }
 
+    function buildApplicantLookup() {
+      const lookup = {};
+      TIME_SLOTS.forEach((slot) => {
+        (state.slots[slot.id]?.students || []).forEach((st) => {
+          lookup[st.studentId] = {
+            slot,
+            studentId: st.studentId,
+            name: st.name,
+            appliedAt: st.appliedAt
+          };
+        });
+      });
+      return lookup;
+    }
+
+    function renderAdminTargetSection(applicantLookup) {
+      const roster = state.targetRoster || [];
+      const userMap = {};
+      state.users.forEach((u) => {
+        userMap[u.studentId] = u;
+      });
+
+      const targetIdSet = new Set(roster.map((t) => t.studentId));
+      let doneCount = 0;
+      let loggedCount = 0;
+
+      const enriched = roster.map((t, idx) => {
+        const applied = applicantLookup[t.studentId] || null;
+        const loggedUser = userMap[t.studentId] || null;
+        if (applied) doneCount += 1;
+        if (loggedUser) loggedCount += 1;
+        return {
+          no: t.no ?? (idx + 1),
+          studentId: t.studentId,
+          name: t.name,
+          applied,
+          loggedUser
+        };
+      });
+
+      const pendingCount = roster.length - doneCount;
+
+      // 상단 통계 카드 3번 갱신
+      document.getElementById("adminStatTargetDone").textContent = `${doneCount} / ${roster.length}명`;
+      document.getElementById("adminStatTargetSub").textContent = `미신청 ${pendingCount}명 · 로그인 ${loggedCount}명`;
+
+      // 섹션 제목 배지 및 기본 명단 복원 버튼
+      document.getElementById("targetRosterBadge").textContent = `${state.targetRosterTitle} (${roster.length}명)`;
+      document.getElementById("restoreDefaultRosterBtn").classList.toggle("hidden", !state.isCustomRoster);
+
+      // 필터 탭 숫자 및 활성화 상태 갱신
+      const filterAllBtn = document.getElementById("filterAllBtn");
+      const filterPendingBtn = document.getElementById("filterPendingBtn");
+      const filterDoneBtn = document.getElementById("filterDoneBtn");
+      filterAllBtn.textContent = `전체 (${roster.length})`;
+      filterPendingBtn.textContent = `미신청 (${pendingCount})`;
+      filterDoneBtn.textContent = `신청 완료 (${doneCount})`;
+      filterAllBtn.classList.toggle("active", state.targetFilter === "all");
+      filterPendingBtn.classList.toggle("active", state.targetFilter === "pending");
+      filterDoneBtn.classList.toggle("active", state.targetFilter === "done");
+
+      // 대상자 명단에 없는 신청자 감지 경고
+      const nonTargetApplicants = Object.values(applicantLookup).filter((a) => !targetIdSet.has(a.studentId));
+      const alertBox = document.getElementById("nonTargetAlertBox");
+      if (nonTargetApplicants.length > 0) {
+        const namesText = nonTargetApplicants
+          .map((a) => `${escapeHtml(a.studentId)} ${escapeHtml(a.name)}(${escapeHtml(a.slot.label)})`)
+          .join(", ");
+        alertBox.innerHTML = `<strong>⚠️ 대상자 명단에 없는 신청자 ${nonTargetApplicants.length}명 발견:</strong> ${namesText}<br />학번 오타 또는 비대상자 신청인지 확인해주세요.`;
+        alertBox.classList.remove("hidden");
+      } else {
+        alertBox.classList.add("hidden");
+      }
+
+      // 필터 및 검색 적용
+      const q = (state.targetSearch || "").trim().toLowerCase();
+      const filtered = enriched.filter((item) => {
+        if (state.targetFilter === "pending" && item.applied) return false;
+        if (state.targetFilter === "done" && !item.applied) return false;
+        if (q) {
+          const hay = `${item.studentId} ${item.name}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("adminTargetTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">조건에 해당하는 대상자가 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item) => {
+        let statusHtml = `<span class="status-pill pending">미신청</span>`;
+        let slotHtml = `<span style="color:var(--text-muted);">-</span>`;
+        let timeHtml = `<span style="color:var(--text-muted);">-</span>`;
+        let rowClass = "row-pending";
+
+        if (item.applied) {
+          rowClass = "";
+          const nameDiffWarn = item.applied.name !== item.name
+            ? ` <span style="color:var(--warning); font-size:0.78rem;">(입력명: ${escapeHtml(item.applied.name)})</span>`
+            : "";
+          statusHtml = `<span class="status-pill done">신청 완료</span>`;
+          slotHtml = `<span style="color:var(--success); font-weight:700;">${escapeHtml(item.applied.slot.label)} (${escapeHtml(item.applied.slot.time)})</span>${nameDiffWarn}`;
+          timeHtml = `<span class="applied-at">${formatTimeHMS(item.applied.appliedAt)}</span>`;
+        } else if (item.loggedUser) {
+          statusHtml = `<span class="status-pill logged">미신청 (로그인함)</span>`;
+        }
+
+        return `
+          <tr class="${rowClass}">
+            <td>${item.no}</td>
+            <td><strong>${escapeHtml(item.studentId)}</strong></td>
+            <td>${escapeHtml(item.name)}</td>
+            <td>${statusHtml}</td>
+            <td>${slotHtml}</td>
+            <td>${timeHtml}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
     function renderAdminView() {
       // 1. 통계 계산
       let totalApplied = 0;
@@ -2236,19 +2874,26 @@
 
       document.getElementById("adminStatTotal").textContent = `${totalApplied} / ${totalCapacity}명`;
       document.getElementById("adminStatFullSlots").textContent = `마감 타임 ${fullSlots} / ${TIME_SLOTS.length}개`;
-      document.getElementById("adminStatUsers").textContent = `${state.users.length}명`;
 
-      // 2. 입력값 반영 (사용자가 편집 중이 아닐 때만)
+      // 2. 입력값 반영 (서버 설정값이 실제로 변경되었을 때만 덮어써서 편집 중 유실 방지)
       const startInput = document.getElementById("adminStartTimeInput");
-      if (document.activeElement !== startInput) {
-        startInput.value = state.settings.startTimeMs
-          ? toDatetimeLocalValue(state.settings.startTimeMs)
-          : "";
+      if (state.lastSyncedStartTimeMs !== state.settings.startTimeMs) {
+        state.lastSyncedStartTimeMs = state.settings.startTimeMs;
+        if (document.activeElement !== startInput) {
+          startInput.value = state.settings.startTimeMs
+            ? toDatetimeLocalValue(state.settings.startTimeMs)
+            : "";
+        }
       }
       const noticeInput = document.getElementById("adminNoticeInput");
-      if (document.activeElement !== noticeInput) {
-        noticeInput.value = state.settings.notice || "";
+      if (state.lastSyncedNotice !== state.settings.notice) {
+        state.lastSyncedNotice = state.settings.notice;
+        if (document.activeElement !== noticeInput) {
+          noticeInput.value = state.settings.notice || "";
+        }
       }
+
+      document.getElementById("restrictTargetCheckbox").checked = Boolean(state.settings.restrictToTargetList);
 
       const pauseBtn = document.getElementById("togglePauseBtn");
       if (state.settings.isPaused) {
@@ -2260,6 +2905,8 @@
       }
 
       updateAdminStatusCard();
+
+      const applicantLookup = buildApplicantLookup();
 
       // 3. 타임별 신청 명단 렌더링
       const slotGrid = document.getElementById("adminSlotGrid");
@@ -2313,7 +2960,7 @@
           });
           if (!ok) return;
           try {
-            await Backend.cancelStudentReservation(sid, slotId);
+            await Backend.cancelStudentReservation(sid, slotId, { isAdmin: true });
             showToast(`${sname} 학생의 신청이 취소되었습니다.`);
           } catch (err) {
             showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
@@ -2321,23 +2968,18 @@
         });
       });
 
-      // 4. 등록 학생 테이블 렌더링
+      // 4. 대상자 명단 신청 여부 확인 섹션 렌더링
+      renderAdminTargetSection(applicantLookup);
+
+      // 5. 등록 학생 테이블 렌더링
       const tbody = document.getElementById("adminUserTableBody");
       if (state.users.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">등록된 학생이 없습니다.</td></tr>`;
       } else {
-        // 슬롯 기준으로 실제 예약 확인
-        const studentSlotLookup = {};
-        TIME_SLOTS.forEach((slot) => {
-          (state.slots[slot.id]?.students || []).forEach((st) => {
-            studentSlotLookup[st.studentId] = slot;
-          });
-        });
-
         tbody.innerHTML = state.users.map((u) => {
-          const reservedSlot = studentSlotLookup[u.studentId];
-          const slotText = reservedSlot
-            ? `<span style="color:var(--success); font-weight:700;">${escapeHtml(reservedSlot.label)} (${escapeHtml(reservedSlot.time)})</span>`
+          const reserved = applicantLookup[u.studentId];
+          const slotText = reserved
+            ? `<span style="color:var(--success); font-weight:700;">${escapeHtml(reserved.slot.label)} (${escapeHtml(reserved.slot.time)})</span>`
             : `<span style="color:var(--text-muted);">미신청</span>`;
           const pwText = u.passwordReset
             ? `<span style="color:var(--warning); font-weight:700;">초기화됨 (초기비번 1234)</span>`
@@ -2426,8 +3068,8 @@
       e.preventDefault();
       hideLoginError();
 
-      const studentId = document.getElementById("loginStudentId").value.trim();
-      const name = document.getElementById("loginName").value.trim();
+      const studentId = document.getElementById("loginStudentId").value.replace(/\s+/g, "");
+      const name = document.getElementById("loginName").value.replace(/\s+/g, "");
       const password = document.getElementById("loginPassword").value.trim();
 
       if (!studentId || !name || !password) {
@@ -2576,6 +3218,8 @@
       state.pendingPwChange = null;
       state.selectedSlotId = null;
       state.lastWindowStatus = null;
+      state.lastSyncedStartTimeMs = undefined;
+      state.lastSyncedNotice = undefined;
       sessionStorage.removeItem(SESSION_KEY);
       loginForm.reset();
       hideLoginError();
@@ -2669,7 +3313,7 @@
       state.isSubmitting = true;
       updateStudentActionBarAndClock();
       try {
-        await Backend.cancelStudentReservation(state.user.studentId, mySlotId);
+        await Backend.cancelStudentReservation(state.user.studentId, mySlotId, { isAdmin: false });
         showToast("상담 신청이 취소되었습니다.");
       } catch (err) {
         await showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
@@ -2787,12 +3431,158 @@
       const a = document.createElement("a");
       const now = new Date();
       a.href = url;
-      a.download = `상담신청명단_${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}.csv`;
+      a.download = `진학컨설팅_타임별명단_${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast("엑셀(CSV) 파일이 다운로드되었습니다.");
+      showToast("타임별 신청 명단 CSV 파일이 다운로드되었습니다.");
+    });
+
+    // 상단 대상자 통계 카드 클릭 시 대상자 섹션으로 스크롤
+    document.getElementById("adminTargetStatCard").addEventListener("click", () => {
+      const sec = document.getElementById("adminTargetSection");
+      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    // 대상자 명단 외 로그인 제한 토글
+    document.getElementById("restrictTargetCheckbox").addEventListener("change", async (e) => {
+      const checked = e.target.checked;
+      try {
+        await Backend.updateSettings({ restrictToTargetList: checked });
+        showToast(checked
+          ? "대상자 명단에 있는 학생만 로그인하도록 설정했습니다."
+          : "모든 학생이 자유롭게 로그인할 수 있도록 해제했습니다.");
+      } catch (err) {
+        e.target.checked = !checked;
+        await showModal({ type: "warning", title: "저장 실패", message: formatFriendlyError(err) });
+      }
+    });
+
+    // 대상자 필터 탭 & 검색
+    document.querySelectorAll(".filter-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.targetFilter = btn.getAttribute("data-filter") || "all";
+        renderAdminTargetSection(buildApplicantLookup());
+      });
+    });
+
+    document.getElementById("targetSearchInput").addEventListener("input", (e) => {
+      state.targetSearch = e.target.value;
+      renderAdminTargetSection(buildApplicantLookup());
+    });
+
+    // 엑셀/CSV 명단 파일 업로드
+    const rosterFileInput = document.getElementById("rosterFileInput");
+    document.getElementById("uploadRosterBtn").addEventListener("click", () => {
+      rosterFileInput.value = "";
+      rosterFileInput.click();
+    });
+
+    rosterFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = await parseRosterFile(file);
+        const preview = parsed.students.slice(0, 5).map((s) => `${s.studentId} ${s.name}`).join(", ");
+        const suffix = parsed.students.length > 5 ? ` 외 ${parsed.students.length - 5}명` : "";
+        const ok = await showModal({
+          type: "info",
+          title: "대상자 명단 변경 확인",
+          message: `파일: ${parsed.title}\n인식된 대상자: 총 ${parsed.students.length}명\n(${preview}${suffix})\n\n이 명단으로 대상자 목록을 저장할까요?`,
+          confirmText: "명단 저장",
+          cancelText: "취소"
+        });
+        if (!ok) return;
+        await Backend.saveTargetRoster(parsed.title, parsed.students);
+        showToast(`대상자 명단(${parsed.students.length}명)이 저장되었습니다.`);
+      } catch (err) {
+        await showModal({ type: "warning", title: "파일 읽기 실패", message: formatFriendlyError(err) });
+      }
+    });
+
+    document.getElementById("restoreDefaultRosterBtn").addEventListener("click", async () => {
+      const ok = await showModal({
+        type: "info",
+        title: "기본 명단 복원",
+        message: `기본 내장 명단(${DEFAULT_TARGET_ROSTER_TITLE} 30명)으로 되돌릴까요?`,
+        confirmText: "복원",
+        cancelText: "취소"
+      });
+      if (!ok) return;
+      try {
+        await Backend.restoreDefaultTargetRoster();
+        showToast("기본 대상자 명단(30명)으로 복원했습니다.");
+      } catch (err) {
+        await showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
+      }
+    });
+
+    // 미신청자 명단 복사
+    document.getElementById("copyMissingBtn").addEventListener("click", async () => {
+      const lookup = buildApplicantLookup();
+      const missing = (state.targetRoster || []).filter((t) => !lookup[t.studentId]);
+      if (missing.length === 0) {
+        showToast("모든 대상자가 신청을 완료했습니다!");
+        return;
+      }
+      const text = `[미신청자 ${missing.length}명]\n` + missing.map((m) => `${m.studentId} ${m.name}`).join(", ");
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        showToast(`미신청자 ${missing.length}명 명단이 클립보드에 복사되었습니다.`);
+      } catch (err) {
+        await showModal({ type: "info", title: `미신청자 명단 (${missing.length}명)`, message: text });
+      }
+    });
+
+    // 대상자 신청 현황 CSV 다운로드
+    document.getElementById("exportTargetCsvBtn").addEventListener("click", () => {
+      const lookup = buildApplicantLookup();
+      const userMap = {};
+      state.users.forEach((u) => { userMap[u.studentId] = u; });
+
+      const rows = [["연번", "학번", "이름", "신청여부", "신청타임", "상담시간", "신청시각", "로그인여부"]];
+      (state.targetRoster || []).forEach((t, idx) => {
+        const applied = lookup[t.studentId];
+        const logged = Boolean(userMap[t.studentId]);
+        rows.push([
+          String(t.no ?? (idx + 1)),
+          t.studentId,
+          t.name,
+          applied ? "신청완료" : "미신청",
+          applied ? applied.slot.label : "-",
+          applied ? applied.slot.time : "-",
+          applied ? formatKoreanDateTime(applied.appliedAt) : "-",
+          logged ? "O" : "X"
+        ]);
+      });
+
+      const csvContent = "\uFEFF" + rows.map((r) =>
+        r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")
+      ).join("\r\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const now = new Date();
+      a.href = url;
+      a.download = `진학컨설팅_대상자신청현황_${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("대상자 신청 현황 CSV 파일이 다운로드되었습니다.");
     });
 
     document.getElementById("resetSlotsBtn").addEventListener("click", async () => {
