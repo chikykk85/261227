@@ -846,6 +846,124 @@
       vertical-align: middle;
     }
 
+    /* Student Sections Order & Wish Card */
+    .student-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .student-sections .card {
+      margin-top: 0;
+    }
+    .student-sections.has-reservation #wishCard {
+      order: 1;
+      border: 2px solid #93c5fd;
+    }
+    .student-sections.has-reservation #slotSelectionCard {
+      order: 2;
+      opacity: 0.92;
+    }
+    .student-sections:not(.has-reservation) #slotSelectionCard {
+      order: 1;
+    }
+    .student-sections:not(.has-reservation) #wishCard {
+      order: 2;
+    }
+    .student-sections:not(.has-reservation) #studentSubmitCard {
+      order: 3;
+    }
+    .slot-card.locked {
+      cursor: default;
+    }
+    .slot-card.locked:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: var(--border);
+    }
+    .slot-card.my-slot.locked:hover {
+      border-color: var(--success);
+    }
+    .wish-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 14px;
+    }
+    .wish-row-label {
+      grid-column: 1 / -1;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .wish-row-label.optional {
+      color: var(--text-sub);
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .wish-preview-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--text-sub);
+    }
+    .wish-preview-box strong {
+      color: var(--text);
+    }
+    .wish-preview-value {
+      margin-top: 4px;
+      color: var(--primary);
+      font-weight: 700;
+      white-space: pre-line;
+    }
+    .admin-student-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .admin-student-wish {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      padding-left: 30px;
+      word-break: keep-all;
+    }
+    .admin-student-wish.missing {
+      color: var(--warning);
+      font-style: italic;
+    }
+    .export-banner {
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .export-banner-text {
+      font-size: 0.86rem;
+      color: #1e3a8a;
+      line-height: 1.5;
+    }
+    .export-banner-text strong {
+      font-weight: 800;
+    }
+    @media (max-width: 720px) {
+      .wish-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     /* Modal */
     .modal-backdrop {
       position: fixed;
@@ -1001,7 +1119,7 @@
       <div class="card">
         <div class="login-header">
           <h1>진학컨설팅 신청</h1>
-          <p>학번, 이름, 비밀번호를 입력해 로그인하세요.</p>
+          <p>상담 시간 신청이 완료된 학생만 로그인해 희망대학·학과를 작성할 수 있습니다.</p>
         </div>
 
         <div id="loginError" class="form-error hidden"></div>
@@ -1019,7 +1137,7 @@
 
           <div class="form-group">
             <label class="form-label" for="loginPassword">비밀번호</label>
-            <input id="loginPassword" class="form-input" type="password" placeholder="초기 비밀번호는 1234입니다" required />
+            <input id="loginPassword" class="form-input" type="password" placeholder="기존에 설정한 비밀번호 입력" required />
           </div>
 
           <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 6px;">
@@ -1029,10 +1147,9 @@
 
         <div class="form-help">
           <strong>안내사항</strong><br />
-          • <strong>처음 로그인</strong>할 때는 초기 비밀번호 <strong>1234</strong>를 입력하세요.<br />
-          • 첫 로그인 시 본인이 사용할 <strong>새 비밀번호로 변경</strong>한 후 신청할 수 있습니다.<br />
-          • 신청 후 시간을 변경할 때는 변경한 비밀번호로 다시 로그인하세요.<br />
-          • 신청 시작 시간 전에도 미리 로그인해 비밀번호 변경 후 대기할 수 있습니다.
+          • <strong>상담 시간 신청이 완료된 학생만</strong> 로그인할 수 있습니다.<br />
+          • 기존에 설정한 비밀번호로 로그인해 <strong>희망대학과 학과 2개(1·2지망)</strong>를 모두 작성해주세요.<br />
+          • 비밀번호를 잊으셨다면 담당 선생님께 초기화를 요청하세요. (초기화 후 초기 비밀번호 <strong>1234</strong>)
         </div>
       </div>
     </div>
@@ -1097,35 +1214,89 @@
       </div>
     </div>
 
-    <!-- 현재 내 신청 현황 배너 (신청 완료 시 표시) -->
+    <!-- 현재 내 신청 현황 배너 (신청 완료 시 표시 — 시간 변경 불가) -->
     <div id="myReservationBanner" class="status-banner reserved hidden">
       <div>
-        <div class="status-title">✅ 상담 신청이 완료되었습니다!</div>
+        <div class="status-title">✅ 상담 신청이 완료되었습니다 (시간 변경 불가)</div>
         <div id="myReservationText" class="status-desc"></div>
       </div>
-      <button id="cancelMySlotBtn" type="button" class="btn btn-danger-soft btn-sm">신청 취소</button>
+      <span class="status-pill done" style="font-size:0.84rem; padding:6px 12px;">시간 확정됨</span>
     </div>
 
-    <!-- 상담 시간 선택 카드 -->
-    <section class="card">
-      <div class="section-head">
-        <div>
-          <h2>상담 시간 선택</h2>
-          <p id="studentGuideText">원하는 시간을 선택한 뒤 아래의 '상담 신청' 버튼을 눌러주세요. (각 타임 선착순 5명)</p>
+    <div id="studentSections" class="student-sections">
+      <!-- 상담 시간 선택 카드 -->
+      <section id="slotSelectionCard" class="card">
+        <div class="section-head">
+          <div>
+            <h2 id="studentSlotHeading">1. 상담 시간 선택</h2>
+            <p id="studentGuideText">원하는 시간을 선택한 뒤 희망대학·학과를 입력하고 '상담 신청' 버튼을 눌러주세요. (신청 후 시간 변경 불가)</p>
+          </div>
         </div>
-      </div>
 
-      <div id="studentSlotGrid" class="slot-grid"></div>
+        <div id="studentSlotGrid" class="slot-grid" style="margin-bottom: 0;"></div>
+      </section>
 
-      <div class="submit-bar">
-        <div id="selectionSummary" class="selection-summary">
-          상담 시간을 선택해주세요.
+      <!-- 희망대학 및 희망학과 작성 카드 (2개 필수) -->
+      <section id="wishCard" class="card">
+        <div class="section-head">
+          <div>
+            <h2 id="wishCardHeading">🎓 희망대학 및 희망학과 작성 (2개 필수)</h2>
+            <p id="wishCardGuide">컨설팅 진행을 위해 1지망과 2지망 희망대학·학과를 총 2개 모두 입력해주세요. (예: 강원대 간호학과 / 연세대 생명과학과)</p>
+          </div>
+          <span id="wishStatusBadge" class="status-pill pending">미작성</span>
         </div>
-        <button id="applySubmitBtn" type="button" class="btn btn-primary btn-lg" disabled>
-          상담 신청
-        </button>
-      </div>
-    </section>
+
+        <div id="wishError" class="form-error hidden"></div>
+
+        <div class="wish-grid">
+          <div class="wish-row-label">1지망 (필수 입력)</div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="wishUniv1Input">1지망 희망대학</label>
+            <input id="wishUniv1Input" class="form-input" type="text" placeholder="예: 강원대" maxlength="40" required />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="wishMajor1Input">1지망 희망학과</label>
+            <input id="wishMajor1Input" class="form-input" type="text" placeholder="예: 간호학과" maxlength="50" required />
+          </div>
+
+          <div class="wish-row-label" style="margin-top: 10px; padding-top: 12px; border-top: 1px dashed var(--border);">2지망 (필수 입력)</div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="wishUniv2Input">2지망 희망대학</label>
+            <input id="wishUniv2Input" class="form-input" type="text" placeholder="예: 연세대" maxlength="40" required />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="wishMajor2Input">2지망 희망학과</label>
+            <input id="wishMajor2Input" class="form-input" type="text" placeholder="예: 생명과학과" maxlength="50" required />
+          </div>
+        </div>
+
+        <div class="wish-preview-box">
+          <strong>시간표 표시 미리보기</strong>
+          <div id="wishPreviewText" class="wish-preview-value">1지망과 2지망 희망대학·학과를 입력하면 이곳에 미리보기가 표시됩니다.</div>
+        </div>
+
+        <div id="wishSaveBar" class="submit-bar hidden" style="margin-top: 18px;">
+          <div class="selection-summary">
+            1지망·2지망을 모두 입력한 뒤 저장하세요. (재로그인하여 수정 가능)
+          </div>
+          <button id="saveWishBtn" type="button" class="btn btn-primary btn-lg">
+            희망대학·학과 저장
+          </button>
+        </div>
+      </section>
+
+      <!-- 신규 시간 신청 마감 상태에서는 숨김 -->
+      <section id="studentSubmitCard" class="card hidden" style="padding: 18px 22px;">
+        <div class="submit-bar" style="border: none; background: transparent; padding: 0;">
+          <div id="selectionSummary" class="selection-summary">
+            신규 상담 시간 신청이 마감되었습니다.
+          </div>
+          <button id="applySubmitBtn" type="button" class="btn btn-primary btn-lg" disabled>
+            상담 신청 마감
+          </button>
+        </div>
+      </section>
+    </div>
   </main>
 
   <!-- ==================== 3. 관리자 화면 ==================== -->
@@ -1196,13 +1367,26 @@
     <section class="card">
       <div class="section-head">
         <div>
-          <h2>📋 실시간 타임별 신청 명단</h2>
-          <p>각 타임별 선착순 신청 학생을 실시간으로 확인하고 관리할 수 있습니다.</p>
+          <h2>📋 실시간 타임별 신청 명단 (학번순)</h2>
+          <p>각 타임 내 학생은 학번 오름차순으로 정렬되며, 희망대학·학과 작성 내용을 바로 확인할 수 있습니다.</p>
         </div>
         <div class="toolbar">
-          <button id="exportCsvBtn" type="button" class="btn btn-success btn-sm">타임별 CSV 다운로드</button>
+          <button id="exportExcelBtn" type="button" class="btn btn-primary btn-sm">📥 구글시트 입력용 엑셀(.xlsx) 다운로드</button>
+          <button id="exportCsvBtn" type="button" class="btn btn-success btn-sm">타임별 CSV</button>
           <button id="resetSlotsBtn" type="button" class="btn btn-danger-soft btn-sm">신청 명단만 초기화</button>
           <button id="resetAllBtn" type="button" class="btn btn-danger btn-sm">전체 초기화(계정 포함)</button>
+        </div>
+      </div>
+
+      <!-- 구글 스프레드시트 붙여넣기 전용 도구 -->
+      <div class="export-banner">
+        <div class="export-banner-text">
+          <strong>📊 구글 스프레드시트(12/27 Time Table) 입력 방법</strong><br />
+          엑셀 다운로드 후 <strong>오전(1~3타임) C3:E12 → 구글시트 C15</strong>, <strong>오후(4~6타임) G3:I12 → 구글시트 G15</strong>에 붙여넣거나, 오른쪽 버튼으로 바로 복사해 붙여넣으세요.
+        </div>
+        <div class="toolbar">
+          <button id="copyMorningSheetBtn" type="button" class="btn btn-outline btn-sm">📋 오전(1~3타임) 복사 → C15</button>
+          <button id="copyAfternoonSheetBtn" type="button" class="btn btn-outline btn-sm">📋 오후(4~6타임) 복사 → G15</button>
         </div>
       </div>
 
@@ -1214,16 +1398,17 @@
       <div class="section-head">
         <div>
           <h2>
-            📌 대상자 신청 여부 확인
+            📌 대상자 신청 및 희망대학 작성 여부 확인
             <span id="targetRosterBadge" class="roster-meta-badge">12월 27일 진학컨설팅 명단 (30명)</span>
           </h2>
-          <p>엑셀 명단의 대상자별 신청 완료·미신청 상태를 실시간으로 확인할 수 있습니다.</p>
+          <p>대상자별 시간 신청 여부와 희망대학·학과 작성 상태를 실시간으로 확인할 수 있습니다.</p>
         </div>
         <div class="toolbar">
           <input id="rosterFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
           <button id="uploadRosterBtn" type="button" class="btn btn-outline btn-sm">📂 엑셀/CSV 명단 변경</button>
           <button id="restoreDefaultRosterBtn" type="button" class="btn btn-outline btn-sm hidden">기본 명단(30명) 복원</button>
-          <button id="copyMissingBtn" type="button" class="btn btn-warning-soft btn-sm">미신청자 명단 복사</button>
+          <button id="copyMissingBtn" type="button" class="btn btn-warning-soft btn-sm">시간 미신청자 복사</button>
+          <button id="copyMissingWishBtn" type="button" class="btn btn-warning-soft btn-sm">희망대학 미작성자 복사</button>
           <button id="exportTargetCsvBtn" type="button" class="btn btn-success btn-sm">대상자 현황 CSV</button>
         </div>
       </div>
@@ -1233,8 +1418,9 @@
       <div class="target-summary-bar">
         <div class="filter-tabs" role="tablist">
           <button id="filterAllBtn" type="button" class="filter-tab active" data-filter="all">전체 (30)</button>
-          <button id="filterPendingBtn" type="button" class="filter-tab" data-filter="pending">미신청 (30)</button>
-          <button id="filterDoneBtn" type="button" class="filter-tab" data-filter="done">신청 완료 (0)</button>
+          <button id="filterPendingBtn" type="button" class="filter-tab" data-filter="pending">시간 미신청 (30)</button>
+          <button id="filterWishMissingBtn" type="button" class="filter-tab" data-filter="wish_missing">희망대학 미작성 (0)</button>
+          <button id="filterDoneBtn" type="button" class="filter-tab" data-filter="done">모두 완료 (0)</button>
         </div>
         <input id="targetSearchInput" type="search" class="target-search" placeholder="학번 또는 이름 검색..." />
       </div>
@@ -1248,12 +1434,13 @@
               <th>이름</th>
               <th>신청 여부</th>
               <th>신청 타임 / 시간</th>
+              <th>희망대학 및 학과</th>
               <th>신청 시각</th>
             </tr>
           </thead>
           <tbody id="adminTargetTableBody">
             <tr>
-              <td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">명단을 불러오는 중...</td>
+              <td colspan="7" style="text-align:center; color:var(--text-muted); padding:24px;">명단을 불러오는 중...</td>
             </tr>
           </tbody>
         </table>
@@ -1435,6 +1622,8 @@
       targetSearch: "",
       lastSyncedStartTimeMs: undefined,
       lastSyncedNotice: undefined,
+      lastSyncedWishKey: null,
+      slotsLoaded: false,
       selectedSlotId: null,
       isSubmitting: false,
       lastWindowStatus: null,
@@ -1475,6 +1664,69 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function sortByStudentId(list) {
+      return [...(list || [])].sort((a, b) =>
+        String(a.studentId || "").localeCompare(String(b.studentId || ""), undefined, { numeric: true })
+      );
+    }
+
+    function formatWishForSheet(st) {
+      if (!st) return "";
+      const u1 = String(st.wishUniv1 || "").trim();
+      const m1 = String(st.wishMajor1 || "").trim();
+      const u2 = String(st.wishUniv2 || "").trim();
+      const m2 = String(st.wishMajor2 || "").trim();
+      const line1 = [u1, m1].filter(Boolean).join(" ");
+      const line2 = [u2, m2].filter(Boolean).join(" ");
+      return [line1, line2].filter(Boolean).join("\n");
+    }
+
+    function formatWishInline(st) {
+      return formatWishForSheet(st).replace(/\n/g, " / ");
+    }
+
+    function hasWishInfo(st) {
+      if (!st) return false;
+      return Boolean(
+        String(st.wishUniv1 || "").trim() &&
+        String(st.wishMajor1 || "").trim() &&
+        String(st.wishUniv2 || "").trim() &&
+        String(st.wishMajor2 || "").trim()
+      );
+    }
+
+    function readWishInputs() {
+      return {
+        wishUniv1: document.getElementById("wishUniv1Input").value.trim(),
+        wishMajor1: document.getElementById("wishMajor1Input").value.trim(),
+        wishUniv2: document.getElementById("wishUniv2Input").value.trim(),
+        wishMajor2: document.getElementById("wishMajor2Input").value.trim()
+      };
+    }
+
+    function validateWishData(wish) {
+      if (!wish.wishUniv1 || !wish.wishMajor1) {
+        return "1지망 희망대학과 1지망 희망학과를 모두 입력해주세요.";
+      }
+      if (!wish.wishUniv2 || !wish.wishMajor2) {
+        return "2지망 희망대학과 2지망 희망학과까지 총 2개를 모두 입력해주세요.";
+      }
+      return null;
+    }
+
+    function updateWishPreview() {
+      const wish = readWishInputs();
+      const formatted = formatWishForSheet(wish);
+      const previewEl = document.getElementById("wishPreviewText");
+      if (formatted) {
+        previewEl.textContent = formatted;
+        previewEl.style.color = "var(--primary)";
+      } else {
+        previewEl.textContent = "1지망과 2지망 희망대학·학과를 입력하면 이곳에 미리보기가 표시됩니다.";
+        previewEl.style.color = "var(--text-muted)";
+      }
     }
 
     // file:// 환경에서도 안전하게 동작하는 Pure-JS SHA-256
@@ -1838,6 +2090,7 @@
         }
       });
       state.slots = nextSlots;
+      state.slotsLoaded = true;
       state.users = Object.values(data.users || {}).sort((a, b) => a.studentId.localeCompare(b.studentId));
       if (data.targetRoster && Array.isArray(data.targetRoster.students) && data.targetRoster.students.length > 0) {
         state.targetRosterTitle = data.targetRoster.title || "업로드된 명단";
@@ -1852,6 +2105,31 @@
     }
 
     const Backend = {
+      async checkStudentIsReserved(studentId) {
+        if (IS_DEMO_MODE) {
+          const data = getDemoDb();
+          for (const slot of TIME_SLOTS) {
+            const list = data.slots?.[slot.id]?.students || [];
+            const found = list.find((st) => st.studentId === studentId);
+            if (found) return { slotId: slot.id, entry: found };
+          }
+          return null;
+        }
+
+        const fdb = ensureDb();
+        const slotsSnap = await fdb.collection("slots").get({ source: "server" }).catch(() => fdb.collection("slots").get());
+        let matched = null;
+        slotsSnap.forEach((doc) => {
+          if (matched || !SLOT_MAP[doc.id]) return;
+          const list = Array.isArray(doc.data()?.students) ? doc.data().students : [];
+          const found = list.find((st) => st.studentId === studentId);
+          if (found) {
+            matched = { slotId: doc.id, entry: found };
+          }
+        });
+        return matched;
+      },
+
       async checkTargetRestriction(studentId, name) {
         if (IS_DEMO_MODE) {
           const data = getDemoDb();
@@ -1890,8 +2168,14 @@
       async loginStudent(studentId, name, password) {
         const passwordHash = sha256(password);
 
-        // 대상자 명단 제한 설정이 켜져 있으면 명단 대조
-        await this.checkTargetRestriction(studentId, name);
+        // 1. 이미 상담 시간 신청이 완료된 학생인지 먼저 확인 (미신청 학생 로그인 차단)
+        const reservation = await this.checkStudentIsReserved(studentId);
+        if (!reservation) {
+          throw new Error("상담 시간 신청이 완료된 학생만 로그인할 수 있습니다.\n신청된 학번이 맞는지 확인하거나 담당 선생님께 문의하세요.");
+        }
+        if (reservation.entry?.name && reservation.entry.name !== name) {
+          throw new Error("신청된 학번의 이름과 일치하지 않습니다.\n학번과 이름을 정확히 확인해주세요.");
+        }
 
         if (IS_DEMO_MODE) {
           const data = getDemoDb();
@@ -1899,7 +2183,7 @@
 
           if (!existing) {
             if (password !== INITIAL_PASSWORD) {
-              throw new Error(`처음 로그인하는 학생의 초기 비밀번호는 ${INITIAL_PASSWORD}입니다.\n비밀번호란에 ${INITIAL_PASSWORD}를 입력해주세요.`);
+              throw new Error(`초기 비밀번호는 ${INITIAL_PASSWORD}입니다.\n비밀번호란에 ${INITIAL_PASSWORD}를 입력해주세요.`);
             }
             return { status: "need_password_change", mode: "first_login" };
           }
@@ -1930,7 +2214,7 @@
 
         if (!doc.exists) {
           if (password !== INITIAL_PASSWORD) {
-            throw new Error(`처음 로그인하는 학생의 초기 비밀번호는 ${INITIAL_PASSWORD}입니다.\n비밀번호란에 ${INITIAL_PASSWORD}를 입력해주세요.`);
+            throw new Error(`초기 비밀번호는 ${INITIAL_PASSWORD}입니다.\n비밀번호란에 ${INITIAL_PASSWORD}를 입력해주세요.`);
           }
           return { status: "need_password_change", mode: "first_login" };
         }
@@ -1965,6 +2249,10 @@
       },
 
       async completePasswordChange(studentId, name, newPassword) {
+        const reservation = await this.checkStudentIsReserved(studentId);
+        if (!reservation) {
+          throw new Error("상담 시간 신청이 완료된 학생만 로그인할 수 있습니다.");
+        }
         if (!newPassword || newPassword.length < 4) {
           throw new Error("새 비밀번호는 4자 이상으로 입력해주세요.");
         }
@@ -1983,7 +2271,7 @@
               name,
               passwordHash: newPasswordHash,
               passwordReset: false,
-              slotId: null,
+              slotId: reservation.slotId,
               createdAt: Date.now()
             };
           } else if (existing.passwordReset && existing.name === name) {
@@ -2008,7 +2296,7 @@
               name,
               passwordHash: newPasswordHash,
               passwordReset: false,
-              slotId: null,
+              slotId: reservation.slotId,
               createdAt: firebase.firestore.FieldValue.serverTimestamp(),
               lastSeen: firebase.firestore.FieldValue.serverTimestamp()
             });
@@ -2057,6 +2345,10 @@
       },
 
       async syncStudentSession(studentId) {
+        const reservation = await this.checkStudentIsReserved(studentId);
+        if (!reservation) {
+          return false;
+        }
         if (IS_DEMO_MODE) {
           const data = getDemoDb();
           setServerClock(Date.now());
@@ -2136,6 +2428,7 @@
               }
             });
             state.slots = nextSlots;
+            state.slotsLoaded = true;
             renderCurrentView();
           },
           (err) => {
@@ -2185,173 +2478,90 @@
           try { fn(); } catch (e) {}
         });
         state.unsubscribers = [];
+        state.slotsLoaded = false;
       },
 
-      async applyOrChangeSlot(studentId, name, targetSlotId) {
-        const slotMeta = SLOT_MAP[targetSlotId];
-        if (!slotMeta) throw new Error("올바르지 않은 상담 시간입니다.");
+      async applyOrChangeSlot() {
+        throw new Error("상담 시간 신청이 마감되었습니다. 이미 신청된 학생의 희망대학·학과 입력만 가능합니다.");
+      },
+
+      async saveStudentWish(studentId, slotId, wishData) {
+        const wish = {
+          wishUniv1: String(wishData?.wishUniv1 || "").trim(),
+          wishMajor1: String(wishData?.wishMajor1 || "").trim(),
+          wishUniv2: String(wishData?.wishUniv2 || "").trim(),
+          wishMajor2: String(wishData?.wishMajor2 || "").trim()
+        };
+        const wishErr = validateWishData(wish);
+        if (wishErr) throw new Error(wishErr);
+
+        const now = getNowMs();
 
         if (IS_DEMO_MODE) {
           const data = getDemoDb();
-          const now = getNowMs();
-          if (data.settings.isPaused) {
-            const e = new Error("현재 관리자에 의해 신청이 중단된 상태입니다.");
-            e.code = "PAUSED";
-            throw e;
-          }
-          if (!data.settings.startTimeMs || now < data.settings.startTimeMs) {
-            const e = new Error("아직 신청 시작 시간이 되지 않았습니다.");
-            e.code = "NOT_STARTED";
-            throw e;
-          }
-
-          if (!data.users || !data.users[studentId]) {
-            throw new Error("계정 정보가 초기화되었습니다. 로그아웃 후 다시 로그인해주세요.");
-          }
-
-          let oldSlotId = null;
+          let updatedSlot = false;
           TIME_SLOTS.forEach((s) => {
             const arr = data.slots[s.id]?.students || [];
-            if (arr.some((st) => st.studentId === studentId)) {
-              oldSlotId = s.id;
+            const idx = arr.findIndex((st) => st.studentId === studentId);
+            if (idx !== -1) {
+              arr[idx] = { ...arr[idx], ...wish, wishUpdatedAt: now };
+              updatedSlot = true;
             }
           });
-
-          if (oldSlotId === targetSlotId) {
-            const e = new Error("이미 신청한 시간입니다.");
-            e.code = "SAME_SLOT";
-            throw e;
+          if (!updatedSlot) {
+            throw new Error("신청된 상담 시간을 찾을 수 없습니다.");
           }
-
-          const targetList = (data.slots[targetSlotId]?.students || []).filter((st) => st.studentId !== studentId);
-          if (targetList.length >= slotMeta.capacity) {
-            const e = new Error("SLOT_FULL");
-            e.code = "SLOT_FULL";
-            e.slotMeta = slotMeta;
-            e.wasChange = Boolean(oldSlotId);
-            throw e;
-          }
-
-          if (oldSlotId) {
-            data.slots[oldSlotId].students = (data.slots[oldSlotId].students || []).filter((st) => st.studentId !== studentId);
-          }
-          targetList.push({ studentId, name, appliedAt: now });
-          data.slots[targetSlotId] = { ...slotMeta, students: targetList };
           if (data.users[studentId]) {
-            data.users[studentId].slotId = targetSlotId;
+            Object.assign(data.users[studentId], wish, { wishUpdatedAt: now });
           }
           saveDemoDb(data);
-          return { wasChange: Boolean(oldSlotId), slotMeta };
+          return { wish };
         }
 
-        // Firebase Firestore 원자적 트랜잭션 (동시 접속 선착순 5명 엄격 보장)
         const fdb = ensureDb();
-        const settingsRef = fdb.collection("config").doc("settings");
         const userRef = fdb.collection("users").doc(studentId);
-        const targetRef = fdb.collection("slots").doc(targetSlotId);
+        const slotRef = fdb.collection("slots").doc(slotId);
 
-        const wasChange = await fdb.runTransaction(async (tx) => {
-          const [settingsDoc, userDoc, targetDoc] = await Promise.all([
-            tx.get(settingsRef),
-            tx.get(userRef),
-            tx.get(targetRef)
-          ]);
-
-          const settingsData = settingsDoc.exists ? settingsDoc.data() : {};
-          const now = getNowMs();
-
-          if (settingsData.isPaused) {
-            const e = new Error("현재 관리자에 의해 신청이 중단된 상태입니다.");
-            e.code = "PAUSED";
-            throw e;
+        await fdb.runTransaction(async (tx) => {
+          const [slotDoc, userDoc] = await Promise.all([tx.get(slotRef), tx.get(userRef)]);
+          if (!slotDoc.exists) {
+            throw new Error("신청된 상담 시간 정보를 찾을 수 없습니다.");
           }
-          if (typeof settingsData.startTimeMs !== "number" || now < settingsData.startTimeMs) {
-            const e = new Error("아직 신청 시작 시간이 되지 않았습니다.");
-            e.code = "NOT_STARTED";
-            throw e;
+          const students = Array.isArray(slotDoc.data().students) ? [...slotDoc.data().students] : [];
+          const idx = students.findIndex((st) => st.studentId === studentId);
+          if (idx === -1) {
+            throw new Error("해당 타임에 신청 기록이 없습니다. 새로고침 후 다시 확인해주세요.");
           }
 
-          if (!userDoc.exists) {
-            throw new Error("계정 정보가 초기화되었습니다. 로그아웃 후 다시 로그인해주세요.");
-          }
+          students[idx] = {
+            ...students[idx],
+            ...wish,
+            wishUpdatedAt: now
+          };
 
-          const currentSlotId = userDoc.data().slotId || null;
-          const rawTargetStudents = targetDoc.exists && Array.isArray(targetDoc.data().students)
-            ? targetDoc.data().students
-            : [];
+          tx.set(slotRef, {
+            ...SLOT_MAP[slotId],
+            students
+          });
 
-          if (rawTargetStudents.some((st) => st.studentId === studentId)) {
-            const e = new Error("이미 신청한 상담 시간입니다.");
-            e.code = "SAME_SLOT";
-            throw e;
-          }
-
-          let oldRef = null;
-          let oldDoc = null;
-          if (currentSlotId && currentSlotId !== targetSlotId && SLOT_MAP[currentSlotId]) {
-            oldRef = fdb.collection("slots").doc(currentSlotId);
-            oldDoc = await tx.get(oldRef);
-          }
-
-          const hadInOld = Boolean(
-            oldDoc && oldDoc.exists && Array.isArray(oldDoc.data().students) &&
-            oldDoc.data().students.some((st) => st.studentId === studentId)
-          );
-
-          const targetStudents = rawTargetStudents.filter((st) => st.studentId !== studentId);
-
-          if (targetStudents.length >= slotMeta.capacity) {
-            const e = new Error("SLOT_FULL");
-            e.code = "SLOT_FULL";
-            e.slotMeta = slotMeta;
-            e.wasChange = hadInOld;
-            throw e;
-          }
-
-          // 기존 타임에서 제거 (시간 변경인 경우)
-          if (oldRef && hadInOld) {
-            const oldStudents = oldDoc.data().students.filter((st) => st.studentId !== studentId);
-            tx.set(oldRef, {
-              ...SLOT_MAP[currentSlotId],
-              students: oldStudents
+          if (userDoc.exists) {
+            tx.update(userRef, {
+              ...wish,
+              wishUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             });
           }
-
-          // 새 타임에 추가
-          targetStudents.push({
-            studentId,
-            name,
-            appliedAt: now
-          });
-
-          tx.set(targetRef, {
-            ...slotMeta,
-            students: targetStudents
-          });
-
-          tx.set(userRef, {
-            slotId: targetSlotId,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true });
-
-          return hadInOld;
         });
 
-        return { wasChange, slotMeta };
+        return { wish };
       },
 
       async cancelStudentReservation(studentId, slotId, { isAdmin = false } = {}) {
+        if (!isAdmin) {
+          throw new Error("신청 완료 후에는 학생이 직접 취소하거나 시간을 변경할 수 없습니다. 변경이 필요하면 선생님께 문의하세요.");
+        }
         if (IS_DEMO_MODE) {
           const data = getDemoDb();
-          if (!isAdmin) {
-            const now = getNowMs();
-            if (data.settings.isPaused) {
-              throw new Error("현재 관리자에 의해 신청이 중단되어 취소할 수 없습니다.");
-            }
-            if (!data.settings.startTimeMs || now < data.settings.startTimeMs) {
-              throw new Error("아직 신청 시작 시간이 되지 않았습니다.");
-            }
-          }
           TIME_SLOTS.forEach((s) => {
             if (data.slots[s.id]?.students) {
               data.slots[s.id].students = data.slots[s.id].students.filter((st) => st.studentId !== studentId);
@@ -2365,26 +2575,11 @@
         }
 
         const fdb = ensureDb();
-        const settingsRef = fdb.collection("config").doc("settings");
         const userRef = fdb.collection("users").doc(studentId);
         const slotRef = fdb.collection("slots").doc(slotId);
 
         await fdb.runTransaction(async (tx) => {
-          const reads = [tx.get(slotRef), tx.get(userRef)];
-          if (!isAdmin) reads.push(tx.get(settingsRef));
-          const [slotDoc, userDoc, settingsDoc] = await Promise.all(reads);
-
-          if (!isAdmin) {
-            const settingsData = settingsDoc && settingsDoc.exists ? settingsDoc.data() : {};
-            const now = getNowMs();
-            if (settingsData.isPaused) {
-              throw new Error("현재 관리자에 의해 신청이 중단되어 취소할 수 없습니다.");
-            }
-            if (typeof settingsData.startTimeMs !== "number" || now < settingsData.startTimeMs) {
-              throw new Error("아직 신청 시작 시간이 되지 않았습니다.");
-            }
-          }
-
+          const [slotDoc, userDoc] = await Promise.all([tx.get(slotRef), tx.get(userRef)]);
           if (slotDoc.exists) {
             const students = Array.isArray(slotDoc.data().students)
               ? slotDoc.data().students.filter((st) => st.studentId !== studentId)
@@ -2520,15 +2715,20 @@
       return { status: "OPEN", remainingMs: 0 };
     }
 
-    function findMySlotId() {
+    function findMyReservation() {
       if (!state.user || state.user.role !== "student") return null;
       for (const slot of TIME_SLOTS) {
         const list = state.slots[slot.id]?.students || [];
-        if (list.some((st) => st.studentId === state.user.studentId)) {
-          return slot.id;
+        const entry = list.find((st) => st.studentId === state.user.studentId);
+        if (entry) {
+          return { slotId: slot.id, entry };
         }
       }
       return null;
+    }
+
+    function findMySlotId() {
+      return findMyReservation()?.slotId || null;
     }
 
     // =========================================================================
@@ -2572,40 +2772,82 @@
         noticeBox.classList.add("hidden");
       }
 
-      // 2. 내 예약 현황
-      const mySlotId = findMySlotId();
+      // 2. 내 예약 현황 (신청 완료 학생 전용 — 희망대학·학과 2개 조사)
+      const myRes = findMyReservation();
+      const mySlotId = myRes?.slotId || null;
+      const myEntry = myRes?.entry || null;
+
+      const sectionsEl = document.getElementById("studentSections");
       const myBanner = document.getElementById("myReservationBanner");
       const myText = document.getElementById("myReservationText");
+      const slotHeading = document.getElementById("studentSlotHeading");
       const guideText = document.getElementById("studentGuideText");
+      const wishCard = document.getElementById("wishCard");
+      const wishHeading = document.getElementById("wishCardHeading");
+      const wishBadge = document.getElementById("wishStatusBadge");
+      const wishSaveBar = document.getElementById("wishSaveBar");
+      const saveWishBtn = document.getElementById("saveWishBtn");
+      const submitCard = document.getElementById("studentSubmitCard");
+
+      submitCard.classList.add("hidden");
+      state.selectedSlotId = null;
 
       if (mySlotId) {
         const s = SLOT_MAP[mySlotId];
+        sectionsEl.classList.add("has-reservation");
         myBanner.classList.remove("hidden");
-        myText.textContent = `현재 신청된 시간: ${s.label} (${s.time}) — 다른 시간을 선택하고 버튼을 누르면 변경할 수 있습니다.`;
-        guideText.textContent = "시간을 변경하려면 다른 타임을 선택한 뒤 '상담 시간 변경' 버튼을 눌러주세요.";
-        if (state.selectedSlotId === mySlotId) {
-          state.selectedSlotId = null;
+        wishCard.classList.remove("hidden");
+        myText.textContent = `확정된 상담 시간: ${s.label} (${s.time}) — 신청 완료 후에는 시간 변경 및 취소가 불가능합니다.`;
+        slotHeading.textContent = "전체 타임 현황 (시간 변경 불가)";
+        guideText.textContent = "상담 시간 신청은 마감되어 변경할 수 없습니다. 위에서 희망대학과 학과 2개를 모두 작성해주세요.";
+        wishHeading.textContent = "🎓 희망대학 및 희망학과 작성 (2개 필수)";
+        wishSaveBar.classList.remove("hidden");
+
+        const wishDone = hasWishInfo(myEntry);
+        wishBadge.className = `status-pill ${wishDone ? "done" : "pending"}`;
+        wishBadge.textContent = wishDone ? "2개 작성 완료" : "미작성 (2개 필수)";
+        saveWishBtn.textContent = wishDone ? "희망대학·학과 수정 저장" : "희망대학·학과 저장";
+
+        // 서버에 저장된 희망대학·학과 값이 변경되었을 때만 입력칸 동기화 (작성 중 덮어쓰기 방지)
+        const wishKey = JSON.stringify([
+          myEntry?.wishUniv1 || "",
+          myEntry?.wishMajor1 || "",
+          myEntry?.wishUniv2 || "",
+          myEntry?.wishMajor2 || ""
+        ]);
+        if (state.lastSyncedWishKey !== wishKey) {
+          state.lastSyncedWishKey = wishKey;
+          document.getElementById("wishUniv1Input").value = myEntry?.wishUniv1 || "";
+          document.getElementById("wishMajor1Input").value = myEntry?.wishMajor1 || "";
+          document.getElementById("wishUniv2Input").value = myEntry?.wishUniv2 || "";
+          document.getElementById("wishMajor2Input").value = myEntry?.wishMajor2 || "";
+          updateWishPreview();
         }
       } else {
+        sectionsEl.classList.remove("has-reservation");
         myBanner.classList.add("hidden");
-        guideText.textContent = "원하는 시간을 선택한 뒤 아래의 '상담 신청' 버튼을 눌러주세요. (각 타임 선착순 5명)";
+        wishCard.classList.add("hidden");
+        wishSaveBar.classList.add("hidden");
+        slotHeading.textContent = "전체 타임 현황";
+        guideText.textContent = state.slotsLoaded
+          ? "배정된 상담 시간이 없습니다. 담당 선생님께 문의하세요."
+          : "배정된 상담 시간 정보를 불러오는 중입니다...";
       }
 
-      // 3. 타임 슬롯 카드 렌더링
+      // 3. 타임 슬롯 카드 렌더링 (읽기 전용 — 시간 변경 불가)
       const grid = document.getElementById("studentSlotGrid");
       grid.innerHTML = TIME_SLOTS.map((slot) => {
         const slotData = state.slots[slot.id] || { ...slot, students: [] };
         const count = slotData.students.length;
         const isFull = count >= slot.capacity;
         const isMine = mySlotId === slot.id;
-        const isSelected = state.selectedSlotId === slot.id;
         const remain = Math.max(0, slot.capacity - count);
 
         let badgeClass = "avail";
         let badgeText = `잔여 ${remain}명`;
         if (isMine) {
           badgeClass = "mine";
-          badgeText = "내 신청";
+          badgeText = "내 신청 (확정)";
         } else if (isFull) {
           badgeClass = "full";
           badgeText = "마감";
@@ -2622,7 +2864,7 @@
           "slot-card",
           isMine ? "my-slot" : "",
           isFull ? "full" : "",
-          isSelected ? "selected" : ""
+          "locked"
         ].filter(Boolean).join(" ");
 
         return `
@@ -2640,99 +2882,52 @@
         `;
       }).join("");
 
-      // 슬롯 선택 클릭 이벤트 바인딩
       grid.querySelectorAll(".slot-card").forEach((btn) => {
         btn.addEventListener("click", () => {
-          if (state.isSubmitting) return;
-          const slotId = btn.getAttribute("data-slot-id");
-          if (slotId === mySlotId) {
-            showToast("현재 신청되어 있는 상담 시간입니다.");
-            return;
-          }
-          state.selectedSlotId = slotId;
-          renderStudentView();
+          showToast("상담 시간 신청이 마감되어 시간을 변경할 수 없습니다.");
         });
       });
 
-      // 4. 하단 선택 요약 및 버튼/타이머 갱신
+      // 4. 상단 상태 배너 갱신
       updateStudentActionBarAndClock();
     }
 
-    // 250ms마다 호출되어 타이머와 버튼 활성화 상태만 가볍게 갱신 (DOM 리렌더링 깜빡임 방지)
+    // 학생 화면 상단 안내 배너 갱신 (희망대학·학과 2개 조사 전용)
     function updateStudentActionBarAndClock() {
       if (!state.user || state.user.role !== "student") return;
 
-      const win = getWindowStatus();
-      const mySlotId = findMySlotId();
-
-      // 대기 -> 오픈 전환 시 토스트 안내
-      if (state.lastWindowStatus === "WAITING" && win.status === "OPEN") {
-        showToast("🔔 상담 신청이 시작되었습니다! 지금 신청하세요.");
-      }
-      state.lastWindowStatus = win.status;
+      const myRes = findMyReservation();
+      const mySlotId = myRes?.slotId || null;
+      const myEntry = myRes?.entry || null;
 
       const banner = document.getElementById("windowBanner");
       const titleEl = document.getElementById("windowStatusTitle");
       const descEl = document.getElementById("windowStatusDesc");
       const countdownBox = document.getElementById("countdownBox");
-      const countdownText = document.getElementById("countdownText");
-      const cancelMyBtn = document.getElementById("cancelMySlotBtn");
+      countdownBox.classList.add("hidden");
 
-      if (win.status === "NOT_SET") {
+      if (!state.slotsLoaded) {
         banner.className = "status-banner waiting";
-        titleEl.textContent = "⏳ 신청 시작 시간 설정 대기 중";
-        descEl.textContent = "관리자가 신청 시작 시간을 설정하면 이곳에 안내됩니다. 잠시 후 다시 확인해주세요.";
-        countdownBox.classList.add("hidden");
-      } else if (win.status === "PAUSED") {
+        titleEl.textContent = "⏳ 신청 정보를 불러오는 중...";
+        descEl.textContent = "잠시만 기다려주세요.";
+        return;
+      }
+
+      if (!mySlotId) {
         banner.className = "status-banner paused";
-        titleEl.textContent = "⛔ 신청이 일시 마감(중단)되었습니다";
-        descEl.textContent = "현재는 신규 신청이나 시간 변경을 할 수 없습니다.";
-        countdownBox.classList.add("hidden");
-      } else if (win.status === "WAITING") {
-        banner.className = "status-banner waiting";
-        titleEl.textContent = "⏳ 아직 신청 시작 전입니다";
-        descEl.textContent = `시작 시각: ${formatKoreanDateTime(state.settings.startTimeMs)} (시작 시간이 되면 버튼이 자동으로 활성화됩니다)`;
-        countdownBox.classList.remove("hidden");
-        countdownText.textContent = formatCountdown(win.remainingMs);
-      } else {
+        titleEl.textContent = "⛔ 배정된 상담 시간이 없습니다";
+        descEl.textContent = "상담 시간 신청이 완료된 학생만 희망대학·학과를 작성할 수 있습니다. 담당 선생님께 문의하세요.";
+        return;
+      }
+
+      if (hasWishInfo(myEntry)) {
         banner.className = "status-banner open";
-        titleEl.textContent = "🟢 상담 신청이 진행 중입니다";
-        descEl.textContent = `시작 시각: ${formatKoreanDateTime(state.settings.startTimeMs)} · 선착순 마감`;
-        countdownBox.classList.add("hidden");
-      }
-
-      if (cancelMyBtn) {
-        cancelMyBtn.disabled = win.status !== "OPEN" || state.isSubmitting;
-      }
-
-      const summaryEl = document.getElementById("selectionSummary");
-      const submitBtn = document.getElementById("applySubmitBtn");
-      const selectedMeta = state.selectedSlotId ? SLOT_MAP[state.selectedSlotId] : null;
-      const isChangeMode = Boolean(mySlotId);
-
-      if (selectedMeta) {
-        summaryEl.innerHTML = `선택한 시간: <strong>${escapeHtml(selectedMeta.label)} (${escapeHtml(selectedMeta.time)})</strong>`;
-      } else if (isChangeMode) {
-        summaryEl.textContent = "변경할 다른 상담 시간을 선택해주세요.";
+        titleEl.textContent = "✅ 희망대학 및 희망학과(2개) 작성이 완료되었습니다";
+        descEl.textContent = "내용을 수정해야 한다면 아래에서 변경한 뒤 다시 저장 버튼을 눌러주세요. (상담 시간은 변경 불가)";
       } else {
-        summaryEl.textContent = "위에서 원하는 상담 시간을 선택해주세요.";
-      }
-
-      if (state.isSubmitting) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "처리 중...";
-      } else if (win.status === "WAITING") {
-        submitBtn.disabled = true;
-        submitBtn.textContent = `신청 시작 전 (${formatCountdown(win.remainingMs)})`;
-      } else if (win.status === "NOT_SET") {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "시작 시간 대기 중";
-      } else if (win.status === "PAUSED") {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "신청 중단됨";
-      } else {
-        submitBtn.disabled = !selectedMeta;
-        submitBtn.textContent = isChangeMode ? "상담 시간 변경" : "상담 신청";
+        banner.className = "status-banner waiting";
+        titleEl.textContent = "📝 희망대학 및 희망학과 2개를 작성해주세요";
+        descEl.textContent = "1지망과 2지망 희망대학·학과를 모두 입력한 뒤 아래 '희망대학·학과 저장' 버튼을 눌러주세요.";
       }
     }
 
@@ -2744,7 +2939,11 @@
             slot,
             studentId: st.studentId,
             name: st.name,
-            appliedAt: st.appliedAt
+            appliedAt: st.appliedAt,
+            wishUniv1: st.wishUniv1 || "",
+            wishMajor1: st.wishMajor1 || "",
+            wishUniv2: st.wishUniv2 || "",
+            wishMajor2: st.wishMajor2 || ""
           };
         });
       });
@@ -2759,28 +2958,39 @@
       });
 
       const targetIdSet = new Set(roster.map((t) => t.studentId));
-      let doneCount = 0;
+      let slotDoneCount = 0;
+      let wishMissingCount = 0;
+      let allDoneCount = 0;
       let loggedCount = 0;
 
       const enriched = roster.map((t, idx) => {
         const applied = applicantLookup[t.studentId] || null;
         const loggedUser = userMap[t.studentId] || null;
-        if (applied) doneCount += 1;
+        const wishDone = hasWishInfo(applied);
+        if (applied) {
+          slotDoneCount += 1;
+          if (wishDone) {
+            allDoneCount += 1;
+          } else {
+            wishMissingCount += 1;
+          }
+        }
         if (loggedUser) loggedCount += 1;
         return {
           no: t.no ?? (idx + 1),
           studentId: t.studentId,
           name: t.name,
           applied,
+          wishDone,
           loggedUser
         };
       });
 
-      const pendingCount = roster.length - doneCount;
+      const pendingCount = roster.length - slotDoneCount;
 
       // 상단 통계 카드 3번 갱신
-      document.getElementById("adminStatTargetDone").textContent = `${doneCount} / ${roster.length}명`;
-      document.getElementById("adminStatTargetSub").textContent = `미신청 ${pendingCount}명 · 로그인 ${loggedCount}명`;
+      document.getElementById("adminStatTargetDone").textContent = `${slotDoneCount} / ${roster.length}명`;
+      document.getElementById("adminStatTargetSub").textContent = `시간 미신청 ${pendingCount}명 · 희망 미작성 ${wishMissingCount}명 · 로그인 ${loggedCount}명`;
 
       // 섹션 제목 배지 및 기본 명단 복원 버튼
       document.getElementById("targetRosterBadge").textContent = `${state.targetRosterTitle} (${roster.length}명)`;
@@ -2789,12 +2999,15 @@
       // 필터 탭 숫자 및 활성화 상태 갱신
       const filterAllBtn = document.getElementById("filterAllBtn");
       const filterPendingBtn = document.getElementById("filterPendingBtn");
+      const filterWishMissingBtn = document.getElementById("filterWishMissingBtn");
       const filterDoneBtn = document.getElementById("filterDoneBtn");
       filterAllBtn.textContent = `전체 (${roster.length})`;
-      filterPendingBtn.textContent = `미신청 (${pendingCount})`;
-      filterDoneBtn.textContent = `신청 완료 (${doneCount})`;
+      filterPendingBtn.textContent = `시간 미신청 (${pendingCount})`;
+      filterWishMissingBtn.textContent = `희망대학 미작성 (${wishMissingCount})`;
+      filterDoneBtn.textContent = `모두 완료 (${allDoneCount})`;
       filterAllBtn.classList.toggle("active", state.targetFilter === "all");
       filterPendingBtn.classList.toggle("active", state.targetFilter === "pending");
+      filterWishMissingBtn.classList.toggle("active", state.targetFilter === "wish_missing");
       filterDoneBtn.classList.toggle("active", state.targetFilter === "done");
 
       // 대상자 명단에 없는 신청자 감지 경고
@@ -2814,9 +3027,11 @@
       const q = (state.targetSearch || "").trim().toLowerCase();
       const filtered = enriched.filter((item) => {
         if (state.targetFilter === "pending" && item.applied) return false;
-        if (state.targetFilter === "done" && !item.applied) return false;
+        if (state.targetFilter === "wish_missing" && (!item.applied || item.wishDone)) return false;
+        if (state.targetFilter === "done" && (!item.applied || !item.wishDone)) return false;
         if (q) {
-          const hay = `${item.studentId} ${item.name}`.toLowerCase();
+          const wishText = formatWishInline(item.applied);
+          const hay = `${item.studentId} ${item.name} ${wishText}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -2824,24 +3039,36 @@
 
       const tbody = document.getElementById("adminTargetTableBody");
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">조건에 해당하는 대상자가 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:24px;">조건에 해당하는 대상자가 없습니다.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map((item) => {
-        let statusHtml = `<span class="status-pill pending">미신청</span>`;
+        let statusHtml = `<span class="status-pill pending">시간 미신청</span>`;
         let slotHtml = `<span style="color:var(--text-muted);">-</span>`;
+        let wishHtml = `<span style="color:var(--text-muted);">-</span>`;
         let timeHtml = `<span style="color:var(--text-muted);">-</span>`;
         let rowClass = "row-pending";
 
         if (item.applied) {
-          rowClass = "";
           const nameDiffWarn = item.applied.name !== item.name
             ? ` <span style="color:var(--warning); font-size:0.78rem;">(입력명: ${escapeHtml(item.applied.name)})</span>`
             : "";
-          statusHtml = `<span class="status-pill done">신청 완료</span>`;
           slotHtml = `<span style="color:var(--success); font-weight:700;">${escapeHtml(item.applied.slot.label)} (${escapeHtml(item.applied.slot.time)})</span>${nameDiffWarn}`;
           timeHtml = `<span class="applied-at">${formatTimeHMS(item.applied.appliedAt)}</span>`;
+
+          if (item.wishDone) {
+            rowClass = "";
+            statusHtml = `<span class="status-pill done">모두 완료</span>`;
+            wishHtml = `<span style="white-space:normal;">${escapeHtml(formatWishInline(item.applied))}</span>`;
+          } else {
+            const partial = formatWishInline(item.applied);
+            rowClass = "row-pending";
+            statusHtml = `<span class="status-pill logged">희망 미작성</span>`;
+            wishHtml = partial
+              ? `<span style="color:var(--warning); font-weight:600; white-space:normal;">${escapeHtml(partial)} (2지망 미작성)</span>`
+              : `<span style="color:var(--warning); font-weight:600;">미작성</span>`;
+          }
         } else if (item.loggedUser) {
           statusHtml = `<span class="status-pill logged">미신청 (로그인함)</span>`;
         }
@@ -2853,6 +3080,7 @@
             <td>${escapeHtml(item.name)}</td>
             <td>${statusHtml}</td>
             <td>${slotHtml}</td>
+            <td>${wishHtml}</td>
             <td>${timeHtml}</td>
           </tr>
         `;
@@ -2864,16 +3092,20 @@
       let totalApplied = 0;
       let totalCapacity = 0;
       let fullSlots = 0;
+      let totalWishDone = 0;
 
       TIME_SLOTS.forEach((slot) => {
-        const count = (state.slots[slot.id]?.students || []).length;
-        totalApplied += count;
+        const list = state.slots[slot.id]?.students || [];
+        totalApplied += list.length;
         totalCapacity += slot.capacity;
-        if (count >= slot.capacity) fullSlots += 1;
+        if (list.length >= slot.capacity) fullSlots += 1;
+        list.forEach((st) => {
+          if (hasWishInfo(st)) totalWishDone += 1;
+        });
       });
 
       document.getElementById("adminStatTotal").textContent = `${totalApplied} / ${totalCapacity}명`;
-      document.getElementById("adminStatFullSlots").textContent = `마감 타임 ${fullSlots} / ${TIME_SLOTS.length}개`;
+      document.getElementById("adminStatFullSlots").textContent = `마감 ${fullSlots}/${TIME_SLOTS.length}타임 · 희망대학 작성 ${totalWishDone}/${totalApplied}명`;
 
       // 2. 입력값 반영 (서버 설정값이 실제로 변경되었을 때만 덮어써서 편집 중 유실 방지)
       const startInput = document.getElementById("adminStartTimeInput");
@@ -2908,29 +3140,38 @@
 
       const applicantLookup = buildApplicantLookup();
 
-      // 3. 타임별 신청 명단 렌더링
+      // 3. 타임별 신청 명단 렌더링 (같은 타임 내 학생은 학번 오름차순 정렬)
       const slotGrid = document.getElementById("adminSlotGrid");
       slotGrid.innerHTML = TIME_SLOTS.map((slot) => {
-        const students = state.slots[slot.id]?.students || [];
+        const students = sortByStudentId(state.slots[slot.id]?.students || []);
         const isFull = students.length >= slot.capacity;
         const badgeHtml = `<span class="slot-badge ${isFull ? "full" : "avail"}">${students.length} / ${slot.capacity}명${isFull ? " (마감)" : ""}</span>`;
 
         const listHtml = students.length === 0
           ? `<li class="empty-slot-msg">아직 신청한 학생이 없습니다.</li>`
-          : students.map((st, idx) => `
-              <li class="admin-student-item">
-                <div class="student-info">
-                  <span class="rank-num">${idx + 1}</span>
-                  <strong>${escapeHtml(st.studentId)}</strong>
-                  <span>${escapeHtml(st.name)}</span>
-                  <span class="applied-at">${formatTimeHMS(st.appliedAt)}</span>
-                </div>
-                <button type="button" class="btn btn-danger-soft btn-xs admin-cancel-btn"
-                  data-student-id="${escapeHtml(st.studentId)}"
-                  data-student-name="${escapeHtml(st.name)}"
-                  data-slot-id="${slot.id}">취소</button>
-              </li>
-            `).join("");
+          : students.map((st, idx) => {
+              const wishText = formatWishInline(st);
+              const wishLineHtml = wishText
+                ? `<div class="admin-student-wish">🎓 ${escapeHtml(wishText)}</div>`
+                : `<div class="admin-student-wish missing">희망대학·학과 미작성</div>`;
+              return `
+                <li class="admin-student-item">
+                  <div class="admin-student-main">
+                    <div class="student-info">
+                      <span class="rank-num">${idx + 1}</span>
+                      <strong>${escapeHtml(st.studentId)}</strong>
+                      <span>${escapeHtml(st.name)}</span>
+                      <span class="applied-at">${formatTimeHMS(st.appliedAt)}</span>
+                    </div>
+                    ${wishLineHtml}
+                  </div>
+                  <button type="button" class="btn btn-danger-soft btn-xs admin-cancel-btn"
+                    data-student-id="${escapeHtml(st.studentId)}"
+                    data-student-name="${escapeHtml(st.name)}"
+                    data-slot-id="${slot.id}">취소</button>
+                </li>
+              `;
+            }).join("");
 
         return `
           <div class="admin-slot-card">
@@ -3123,6 +3364,8 @@
         state.user = { role: "student", studentId, name };
         state.selectedSlotId = null;
         state.lastWindowStatus = null;
+        state.lastSyncedWishKey = null;
+        clearWishInputs();
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({ role: "student", studentId, name }));
 
         showView("student");
@@ -3190,6 +3433,8 @@
         state.user = { role: "student", studentId, name };
         state.selectedSlotId = null;
         state.lastWindowStatus = null;
+        state.lastSyncedWishKey = null;
+        clearWishInputs();
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({ role: "student", studentId, name }));
 
         changePasswordForm.reset();
@@ -3212,6 +3457,33 @@
       showView("login");
     });
 
+    function clearWishInputs() {
+      ["wishUniv1Input", "wishMajor1Input", "wishUniv2Input", "wishMajor2Input"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      const errEl = document.getElementById("wishError");
+      if (errEl) errEl.classList.add("hidden");
+      updateWishPreview();
+    }
+
+    function showWishError(msg) {
+      const errEl = document.getElementById("wishError");
+      errEl.textContent = msg;
+      errEl.classList.remove("hidden");
+    }
+
+    function hideWishError() {
+      document.getElementById("wishError").classList.add("hidden");
+    }
+
+    ["wishUniv1Input", "wishMajor1Input", "wishUniv2Input", "wishMajor2Input"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        hideWishError();
+        updateWishPreview();
+      });
+    });
+
     document.getElementById("logoutBtn").addEventListener("click", () => {
       Backend.unsubscribeAll();
       state.user = null;
@@ -3220,6 +3492,8 @@
       state.lastWindowStatus = null;
       state.lastSyncedStartTimeMs = undefined;
       state.lastSyncedNotice = undefined;
+      state.lastSyncedWishKey = null;
+      clearWishInputs();
       sessionStorage.removeItem(SESSION_KEY);
       loginForm.reset();
       hideLoginError();
@@ -3228,10 +3502,20 @@
     });
 
     // =========================================================================
-    // 이벤트 핸들러: 학생 상담 신청 / 시간 변경 / 취소
+    // 이벤트 핸들러: 학생 상담 신청 (시간 확정 후 변경 불가) & 희망대학·학과 저장
     // =========================================================================
     document.getElementById("applySubmitBtn").addEventListener("click", async () => {
       if (!state.user || state.user.role !== "student" || state.isSubmitting) return;
+      hideWishError();
+
+      if (findMySlotId()) {
+        await showModal({
+          type: "warning",
+          title: "시간 변경 불가",
+          message: "이미 상담 시간이 확정되었습니다. 시간 변경은 불가능하며 희망대학·학과만 수정할 수 있습니다."
+        });
+        return;
+      }
 
       const win = getWindowStatus();
       if (win.status !== "OPEN") {
@@ -3254,33 +3538,51 @@
         return;
       }
 
+      const wish = readWishInputs();
+      const wishErr = validateWishData(wish);
+      if (wishErr) {
+        showWishError(wishErr);
+        document.getElementById("wishCard").scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
       const targetSlotId = state.selectedSlotId;
+      const meta = SLOT_MAP[targetSlotId];
+      const wishPreview = formatWishInline(wish);
+
+      const confirmed = await showModal({
+        type: "info",
+        title: "상담 신청 최종 확인",
+        message: `선택 시간: ${meta.label} (${meta.time})\n희망대학·학과: ${wishPreview}\n\n⚠️ 신청 완료 후에는 상담 시간을 변경하거나 취소할 수 없습니다.\n이대로 신청하시겠습니까?`,
+        confirmText: "신청 확정",
+        cancelText: "취소"
+      });
+      if (!confirmed) return;
+
       state.isSubmitting = true;
       updateStudentActionBarAndClock();
 
       try {
-        const { wasChange, slotMeta } = await Backend.applyOrChangeSlot(
+        const { slotMeta } = await Backend.applyOrChangeSlot(
           state.user.studentId,
           state.user.name,
-          targetSlotId
+          targetSlotId,
+          wish
         );
         state.selectedSlotId = null;
         renderStudentView();
         await showModal({
           type: "success",
-          title: wasChange ? "상담 시간 변경 완료" : "상담 신청 완료",
-          message: wasChange
-            ? `상담 시간이 [${slotMeta.label} (${slotMeta.time})]으로 변경되었습니다.`
-            : `[${slotMeta.label} (${slotMeta.time})] 상담 신청이 완료되었습니다.`
+          title: "상담 신청 완료",
+          message: `[${slotMeta.label} (${slotMeta.time})] 상담 신청과 희망대학·학과 입력이 완료되었습니다.\n(신청된 시간은 변경할 수 없으며, 희망대학·학과는 다시 로그인해 수정할 수 있습니다.)`
         });
       } catch (err) {
         if (err?.code === "SLOT_FULL") {
-          const meta = err.slotMeta || SLOT_MAP[targetSlotId];
-          const extra = err.wasChange ? "\n(기존에 신청된 시간은 그대로 유지됩니다.)" : "";
+          const fullMeta = err.slotMeta || SLOT_MAP[targetSlotId];
           await showModal({
             type: "warning",
             title: "인원 초과 (마감)",
-            message: `선택하신 ${meta.label}(${meta.time})은 이미 5명 정원이 마감되었습니다.\n인원 초과로 신청할 수 없으니 다른 시간을 선택해주세요.${extra}`
+            message: `선택하신 ${fullMeta.label}(${fullMeta.time})은 이미 5명 정원이 마감되었습니다.\n인원 초과로 신청할 수 없으니 다른 시간을 선택해주세요.`
           });
         } else {
           await showModal({
@@ -3295,31 +3597,51 @@
       }
     });
 
-    document.getElementById("cancelMySlotBtn").addEventListener("click", async () => {
-      if (!state.user || state.isSubmitting) return;
+    document.getElementById("saveWishBtn").addEventListener("click", async () => {
+      if (!state.user || state.user.role !== "student" || state.isSubmitting) return;
+      hideWishError();
+
       const mySlotId = findMySlotId();
-      if (!mySlotId) return;
+      if (!mySlotId) {
+        await showModal({
+          type: "warning",
+          title: "신청 내역 없음",
+          message: "먼저 상담 시간을 신청해주세요."
+        });
+        return;
+      }
 
-      const slot = SLOT_MAP[mySlotId];
-      const ok = await showModal({
-        type: "warning",
-        title: "상담 신청 취소",
-        message: `신청하신 [${slot.label} (${slot.time})] 상담을 취소하시겠습니까?\n취소 후에는 다시 선착순으로 신청해야 합니다.`,
-        confirmText: "신청 취소",
-        cancelText: "돌아가기"
-      });
-      if (!ok) return;
+      const wish = readWishInputs();
+      const wishErr = validateWishData(wish);
+      if (wishErr) {
+        showWishError(wishErr);
+        return;
+      }
 
+      const saveBtn = document.getElementById("saveWishBtn");
       state.isSubmitting = true;
-      updateStudentActionBarAndClock();
+      saveBtn.disabled = true;
+      saveBtn.textContent = "저장 중...";
+
       try {
-        await Backend.cancelStudentReservation(state.user.studentId, mySlotId, { isAdmin: false });
-        showToast("상담 신청이 취소되었습니다.");
+        await Backend.saveStudentWish(state.user.studentId, mySlotId, wish);
+        state.lastSyncedWishKey = JSON.stringify([wish.wishUniv1, wish.wishMajor1, wish.wishUniv2, wish.wishMajor2]);
+        renderStudentView();
+        await showModal({
+          type: "success",
+          title: "희망대학·학과 저장 완료",
+          message: `희망대학과 학과가 저장되었습니다.\n\n[저장 내용]\n${formatWishForSheet(wish)}`
+        });
       } catch (err) {
-        await showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
+        await showModal({
+          type: "warning",
+          title: "저장 실패",
+          message: formatFriendlyError(err)
+        });
       } finally {
         state.isSubmitting = false;
-        updateStudentActionBarAndClock();
+        saveBtn.disabled = false;
+        renderStudentView();
       }
     });
 
@@ -3401,10 +3723,224 @@
       }
     });
 
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+
+    function getSortedSlotLists() {
+      return TIME_SLOTS.map((slot) => sortByStudentId(state.slots[slot.id]?.students || []));
+    }
+
+    function escapeTsvCell(val) {
+      const s = String(val ?? "");
+      if (s.includes("\n") || s.includes("\t") || s.includes('"')) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    }
+
+    function buildGoogleSheetTsv(slotIndices) {
+      const sortedBySlot = getSortedSlotLists();
+      const lines = [];
+      for (let i = 0; i < 5; i++) {
+        const nameRow = slotIndices.map((sIdx) => {
+          const st = sortedBySlot[sIdx][i];
+          return escapeTsvCell(st ? `${st.studentId} ${st.name}` : "");
+        });
+        const wishRow = slotIndices.map((sIdx) => {
+          const st = sortedBySlot[sIdx][i];
+          return escapeTsvCell(st ? formatWishForSheet(st) : "");
+        });
+        lines.push(nameRow.join("\t"));
+        lines.push(wishRow.join("\t"));
+      }
+      return lines.join("\r\n");
+    }
+
+    // 구글 스프레드시트(12/27 Time Table) 입력용 엑셀(.xlsx) 다운로드
+    document.getElementById("exportExcelBtn").addEventListener("click", async () => {
+      if (typeof XLSX === "undefined") {
+        await showModal({
+          type: "warning",
+          title: "엑셀 라이브러리 오류",
+          message: "엑셀 생성 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 페이지를 새로고침해주세요."
+        });
+        return;
+      }
+
+      const sortedBySlot = getSortedSlotLists();
+      const totalCount = sortedBySlot.reduce((sum, list) => sum + list.length, 0);
+      if (totalCount === 0) {
+        showToast("다운로드할 신청 내역이 없습니다.");
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+
+      // [시트 1] 구글시트 2학년(1)~2학년(5) 동일 레이아웃 (C~E: 1~3타임, F: 점심시간, G~I: 4~6타임)
+      const ttRows = [
+        ["", "", 1, 2, 3, "점심\n시간\n12:20\n~\n13:40", 4, 5, 6],
+        ["", "", "9:30-10:20", "10:30-11:20", "11:30-12:20", "", "13:40-14:30", "14:40-15:30", "15:40-16:30"]
+      ];
+
+      for (let i = 0; i < 5; i++) {
+        const nameOf = (sIdx) => {
+          const st = sortedBySlot[sIdx][i];
+          return st ? `${st.studentId} ${st.name}` : "";
+        };
+        const wishOf = (sIdx) => {
+          const st = sortedBySlot[sIdx][i];
+          return st ? formatWishForSheet(st) : "";
+        };
+
+        ttRows.push([
+          `2학년(${i + 1})`, "",
+          nameOf(0), nameOf(1), nameOf(2),
+          "",
+          nameOf(3), nameOf(4), nameOf(5)
+        ]);
+        ttRows.push([
+          "", "",
+          wishOf(0), wishOf(1), wishOf(2),
+          "",
+          wishOf(3), wishOf(4), wishOf(5)
+        ]);
+      }
+
+      ttRows.push(["", "", "", "", "", "", "", "", ""]);
+      ttRows.push([
+        "※ 구글 시트 붙여넣기 방법: 오전(1~3타임) C3:E12 복사 → 구글시트 C15에 붙여넣기 / 오후(4~6타임) G3:I12 복사 → 구글시트 G15에 붙여넣기 (같은 타임 내 학생은 학번순 정렬됨)",
+        "", "", "", "", "", "", "", ""
+      ]);
+
+      const ws1 = XLSX.utils.aoa_to_sheet(ttRows);
+      ws1["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 1 } },   // A1:B1
+        { s: { r: 0, c: 5 }, e: { r: 11, c: 5 } },  // F1:F12 점심시간
+        { s: { r: 2, c: 0 }, e: { r: 3, c: 0 } },   // A3:A4 2학년(1)
+        { s: { r: 4, c: 0 }, e: { r: 5, c: 0 } },   // A5:A6 2학년(2)
+        { s: { r: 6, c: 0 }, e: { r: 7, c: 0 } },   // A7:A8 2학년(3)
+        { s: { r: 8, c: 0 }, e: { r: 9, c: 0 } },   // A9:A10 2학년(4)
+        { s: { r: 10, c: 0 }, e: { r: 11, c: 0 } }, // A11:A12 2학년(5)
+        { s: { r: 13, c: 0 }, e: { r: 13, c: 8 } }  // A14:I14 안내 문구
+      ];
+      ws1["!cols"] = [
+        { wch: 12 },
+        { wch: 2, hidden: true },
+        { wch: 28 },
+        { wch: 28 },
+        { wch: 28 },
+        { wch: 11 },
+        { wch: 28 },
+        { wch: 28 },
+        { wch: 28 }
+      ];
+      ws1["!rows"] = [
+        { hpt: 24 }, { hpt: 20 },
+        { hpt: 22 }, { hpt: 38 },
+        { hpt: 22 }, { hpt: 38 },
+        { hpt: 22 }, { hpt: 38 },
+        { hpt: 22 }, { hpt: 38 },
+        { hpt: 22 }, { hpt: 38 },
+        { hpt: 12 }, { hpt: 24 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws1, "구글시트_붙여넣기용");
+
+      // [시트 2] 타임별 상세 명단 (학번순)
+      const detailRows = [["타임", "시간", "순번", "학번", "이름", "1지망 대학", "1지망 학과", "2지망 대학", "2지망 학과", "희망대학·학과(시간표용)", "신청시각"]];
+      TIME_SLOTS.forEach((slot, sIdx) => {
+        sortedBySlot[sIdx].forEach((st, idx) => {
+          detailRows.push([
+            slot.label,
+            slot.time,
+            idx + 1,
+            st.studentId,
+            st.name,
+            st.wishUniv1 || "",
+            st.wishMajor1 || "",
+            st.wishUniv2 || "",
+            st.wishMajor2 || "",
+            formatWishForSheet(st),
+            formatKoreanDateTime(st.appliedAt)
+          ]);
+        });
+      });
+      const ws2 = XLSX.utils.aoa_to_sheet(detailRows);
+      ws2["!cols"] = [
+        { wch: 8 }, { wch: 13 }, { wch: 6 }, { wch: 10 }, { wch: 10 },
+        { wch: 16 }, { wch: 18 }, { wch: 16 }, { wch: 18 }, { wch: 30 }, { wch: 24 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws2, "타임별_상세명단_학번순");
+
+      // [시트 3] 대상자 전체 현황
+      const lookup = buildApplicantLookup();
+      const userMap = {};
+      state.users.forEach((u) => { userMap[u.studentId] = u; });
+      const targetRows = [["연번", "학번", "이름", "시간신청", "신청타임", "상담시간", "희망대학작성", "희망대학·학과", "로그인여부"]];
+      (state.targetRoster || []).forEach((t, idx) => {
+        const applied = lookup[t.studentId];
+        const wishDone = hasWishInfo(applied);
+        targetRows.push([
+          t.no ?? (idx + 1),
+          t.studentId,
+          t.name,
+          applied ? "완료" : "미신청",
+          applied ? applied.slot.label : "-",
+          applied ? applied.slot.time : "-",
+          applied ? (wishDone ? "완료" : "미작성") : "-",
+          applied ? formatWishInline(applied) : "-",
+          userMap[t.studentId] ? "O" : "X"
+        ]);
+      });
+      const ws3 = XLSX.utils.aoa_to_sheet(targetRows);
+      ws3["!cols"] = [
+        { wch: 6 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 },
+        { wch: 13 }, { wch: 12 }, { wch: 34 }, { wch: 10 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws3, "대상자_신청현황");
+
+      const now = new Date();
+      const filename = `진학컨설팅_구글시트입력용_${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}.xlsx`;
+      XLSX.writeFile(wb, filename);
+      showToast("구글 시트 입력용 엑셀(.xlsx) 파일이 다운로드되었습니다.");
+    });
+
+    // 구글 시트 바로 붙여넣기 복사 버튼 (오전 C15 / 오후 G15)
+    document.getElementById("copyMorningSheetBtn").addEventListener("click", async () => {
+      const tsv = buildGoogleSheetTsv([0, 1, 2]);
+      try {
+        await copyTextToClipboard(tsv);
+        showToast("오전(1~3타임) 학번순 표가 복사되었습니다! 구글 시트 C15 셀을 클릭 후 Ctrl+V 하세요.");
+      } catch (err) {
+        await showModal({ type: "warning", title: "복사 실패", message: "클립보드 복사에 실패했습니다. 엑셀(.xlsx) 다운로드 기능을 이용해주세요." });
+      }
+    });
+
+    document.getElementById("copyAfternoonSheetBtn").addEventListener("click", async () => {
+      const tsv = buildGoogleSheetTsv([3, 4, 5]);
+      try {
+        await copyTextToClipboard(tsv);
+        showToast("오후(4~6타임) 학번순 표가 복사되었습니다! 구글 시트 G15 셀을 클릭 후 Ctrl+V 하세요.");
+      } catch (err) {
+        await showModal({ type: "warning", title: "복사 실패", message: "클립보드 복사에 실패했습니다. 엑셀(.xlsx) 다운로드 기능을 이용해주세요." });
+      }
+    });
+
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      const rows = [["타임", "시간", "순번", "학번", "이름", "신청시각"]];
+      const rows = [["타임", "시간", "순번", "학번", "이름", "1지망대학", "1지망학과", "2지망대학", "2지망학과", "희망대학·학과", "신청시각"]];
       TIME_SLOTS.forEach((slot) => {
-        const students = state.slots[slot.id]?.students || [];
+        const students = sortByStudentId(state.slots[slot.id]?.students || []);
         students.forEach((st, idx) => {
           rows.push([
             slot.label,
@@ -3412,6 +3948,11 @@
             String(idx + 1),
             st.studentId,
             st.name,
+            st.wishUniv1 || "",
+            st.wishMajor1 || "",
+            st.wishUniv2 || "",
+            st.wishMajor2 || "",
+            formatWishInline(st),
             formatKoreanDateTime(st.appliedAt)
           ]);
         });
@@ -3431,12 +3972,12 @@
       const a = document.createElement("a");
       const now = new Date();
       a.href = url;
-      a.download = `진학컨설팅_타임별명단_${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}.csv`;
+      a.download = `진학컨설팅_타임별명단_학번순_${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast("타임별 신청 명단 CSV 파일이 다운로드되었습니다.");
+      showToast("타임별 신청 명단(학번순) CSV 파일이 다운로드되었습니다.");
     });
 
     // 상단 대상자 통계 카드 클릭 시 대상자 섹션으로 스크롤
@@ -3518,31 +4059,40 @@
       }
     });
 
-    // 미신청자 명단 복사
+    // 시간 미신청자 명단 복사
     document.getElementById("copyMissingBtn").addEventListener("click", async () => {
       const lookup = buildApplicantLookup();
       const missing = (state.targetRoster || []).filter((t) => !lookup[t.studentId]);
       if (missing.length === 0) {
-        showToast("모든 대상자가 신청을 완료했습니다!");
+        showToast("모든 대상자가 상담 시간 신청을 완료했습니다!");
         return;
       }
-      const text = `[미신청자 ${missing.length}명]\n` + missing.map((m) => `${m.studentId} ${m.name}`).join(", ");
+      const text = `[시간 미신청자 ${missing.length}명]\n` + missing.map((m) => `${m.studentId} ${m.name}`).join(", ");
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          const ta = document.createElement("textarea");
-          ta.value = text;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          ta.remove();
-        }
-        showToast(`미신청자 ${missing.length}명 명단이 클립보드에 복사되었습니다.`);
+        await copyTextToClipboard(text);
+        showToast(`시간 미신청자 ${missing.length}명 명단이 클립보드에 복사되었습니다.`);
       } catch (err) {
-        await showModal({ type: "info", title: `미신청자 명단 (${missing.length}명)`, message: text });
+        await showModal({ type: "info", title: `시간 미신청자 명단 (${missing.length}명)`, message: text });
+      }
+    });
+
+    // 희망대학 미작성자 명단 복사
+    document.getElementById("copyMissingWishBtn").addEventListener("click", async () => {
+      const lookup = buildApplicantLookup();
+      const missingWish = (state.targetRoster || []).filter((t) => {
+        const applied = lookup[t.studentId];
+        return applied && !hasWishInfo(applied);
+      });
+      if (missingWish.length === 0) {
+        showToast("시간 신청 학생 모두가 희망대학·학과 작성을 완료했습니다!");
+        return;
+      }
+      const text = `[희망대학·학과 미작성자 ${missingWish.length}명]\n` + missingWish.map((m) => `${m.studentId} ${m.name}`).join(", ");
+      try {
+        await copyTextToClipboard(text);
+        showToast(`희망대학 미작성자 ${missingWish.length}명 명단이 클립보드에 복사되었습니다.`);
+      } catch (err) {
+        await showModal({ type: "info", title: `희망대학 미작성자 (${missingWish.length}명)`, message: text });
       }
     });
 
@@ -3552,10 +4102,11 @@
       const userMap = {};
       state.users.forEach((u) => { userMap[u.studentId] = u; });
 
-      const rows = [["연번", "학번", "이름", "신청여부", "신청타임", "상담시간", "신청시각", "로그인여부"]];
+      const rows = [["연번", "학번", "이름", "시간신청여부", "신청타임", "상담시간", "희망대학작성여부", "희망대학·학과", "신청시각", "로그인여부"]];
       (state.targetRoster || []).forEach((t, idx) => {
         const applied = lookup[t.studentId];
         const logged = Boolean(userMap[t.studentId]);
+        const wishDone = hasWishInfo(applied);
         rows.push([
           String(t.no ?? (idx + 1)),
           t.studentId,
@@ -3563,6 +4114,8 @@
           applied ? "신청완료" : "미신청",
           applied ? applied.slot.label : "-",
           applied ? applied.slot.time : "-",
+          applied ? (wishDone ? "작성완료" : "미작성") : "-",
+          applied ? formatWishInline(applied) : "-",
           applied ? formatKoreanDateTime(applied.appliedAt) : "-",
           logged ? "O" : "X"
         ]);
