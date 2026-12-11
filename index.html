@@ -1132,7 +1132,7 @@
 
           <div class="form-group">
             <label class="form-label" for="loginName">이름</label>
-            <input id="loginName" class="form-input" type="text" placeholder="예: 홍길동" required />
+            <input id="loginName" class="form-input" type="text" placeholder="예: 홍길동" />
           </div>
 
           <div class="form-group">
@@ -1196,6 +1196,15 @@
 
   <!-- ==================== 2. 학생 상담 신청 화면 ==================== -->
   <main id="studentView" class="container hidden">
+    <!-- 테스트 미리보기 계정(20000) 전용 읽기 전용 안내 배너 -->
+    <div id="previewModeBanner" class="status-banner paused hidden" style="background:#eef2ff; border-color:#a5b4fc; color:#312e81;">
+      <div>
+        <div class="status-title">👀 학생 화면 미리보기 모드 (읽기 전용)</div>
+        <div id="previewModeText" class="status-desc">실제 신청 학생의 화면을 확인 중이며, 입력·수정·저장은 비활성화되어 있습니다.</div>
+      </div>
+      <span class="status-pill" style="background:#4338ca; color:#fff; border:none;">수정 불가</span>
+    </div>
+
     <!-- 관리자 공지사항 (있을 때만 표시) -->
     <div id="studentNoticeBox" class="notice-box hidden">
       <strong>공지</strong>
@@ -1512,6 +1521,11 @@
     const ADMIN_ACCOUNT = {
       studentId: "18128",
       name: "관리자",
+      password: "18128"
+    };
+
+    const PREVIEW_ACCOUNT = {
+      studentId: "20000",
       password: "18128"
     };
 
@@ -1946,6 +1960,40 @@
         return matched;
       },
 
+      async pickSampleReservedStudent() {
+        const all = [];
+        if (IS_DEMO_MODE) {
+          const data = getDemoDb();
+          TIME_SLOTS.forEach((slot) => {
+            const list = data.slots?.[slot.id]?.students || [];
+            list.forEach((st) => all.push({ slotId: slot.id, entry: st }));
+          });
+        } else {
+          const fdb = ensureDb();
+          const slotsSnap = await fdb.collection("slots").get({ source: "server" }).catch(() => fdb.collection("slots").get());
+          slotsSnap.forEach((doc) => {
+            if (!SLOT_MAP[doc.id]) return;
+            const list = Array.isArray(doc.data()?.students) ? doc.data().students : [];
+            list.forEach((st) => all.push({ slotId: doc.id, entry: st }));
+          });
+        }
+
+        if (all.length === 0) {
+          return {
+            studentId: PREVIEW_ACCOUNT.studentId,
+            name: "미리보기 학생",
+            virtualSlotId: "slot_1"
+          };
+        }
+
+        const picked = all[Math.floor(Math.random() * all.length)];
+        return {
+          studentId: picked.entry.studentId,
+          name: picked.entry.name,
+          virtualSlotId: null
+        };
+      },
+
       async loginStudent(studentId, name, password) {
         const passwordHash = sha256(password);
 
@@ -2249,6 +2297,9 @@
       },
 
       async saveStudentWish(studentId, slotId, wishData) {
+        if (state.user?.isPreview) {
+          throw new Error("테스트 미리보기 모드에서는 수정·저장할 수 없습니다.");
+        }
         const wish = {
           wishUniv1: String(wishData?.wishUniv1 || "").trim(),
           wishMajor1: String(wishData?.wishMajor1 || "").trim(),
@@ -2506,6 +2557,12 @@
           return { slotId: slot.id, entry };
         }
       }
+      if (state.user.isPreview && state.user.virtualSlotId && SLOT_MAP[state.user.virtualSlotId]) {
+        return {
+          slotId: state.user.virtualSlotId,
+          entry: { studentId: state.user.studentId, name: state.user.name }
+        };
+      }
       return null;
     }
 
@@ -2527,10 +2584,16 @@
         headerUserBox.classList.add("hidden");
       } else {
         headerUserBox.classList.remove("hidden");
-        document.getElementById("headerUserName").textContent =
-          state.user.role === "admin" ? "관리자" : `${state.user.name} 학생`;
-        document.getElementById("headerUserSub").textContent =
-          state.user.role === "admin" ? `관리자 계정 (${state.user.studentId})` : `학번 ${state.user.studentId}`;
+        if (state.user.role === "admin") {
+          document.getElementById("headerUserName").textContent = "관리자";
+          document.getElementById("headerUserSub").textContent = `관리자 계정 (${state.user.studentId})`;
+        } else if (state.user.isPreview) {
+          document.getElementById("headerUserName").textContent = `${state.user.name} 학생 (미리보기)`;
+          document.getElementById("headerUserSub").textContent = `학번 ${state.user.studentId} · 읽기 전용`;
+        } else {
+          document.getElementById("headerUserName").textContent = `${state.user.name} 학생`;
+          document.getElementById("headerUserSub").textContent = `학번 ${state.user.studentId}`;
+        }
       }
     }
 
@@ -2544,6 +2607,18 @@
     }
 
     function renderStudentView() {
+      const isPreview = Boolean(state.user?.isPreview);
+
+      // 0. 미리보기 모드 안내 배너
+      const previewBanner = document.getElementById("previewModeBanner");
+      const previewText = document.getElementById("previewModeText");
+      if (isPreview) {
+        previewBanner.classList.remove("hidden");
+        previewText.textContent = `${state.user.studentId} ${state.user.name} 학생의 화면을 미리보고 있습니다. (읽기 전용 · 입력 및 수정 불가)`;
+      } else {
+        previewBanner.classList.add("hidden");
+      }
+
       // 1. 공지사항
       const noticeBox = document.getElementById("studentNoticeBox");
       const noticeText = document.getElementById("studentNoticeText");
@@ -2588,7 +2663,19 @@
         const wishDone = hasWishInfo(myEntry);
         wishBadge.className = `status-pill ${wishDone ? "done" : "pending"}`;
         wishBadge.textContent = wishDone ? "2개 작성 완료" : "미작성 (2개 필수)";
-        saveWishBtn.textContent = wishDone ? "희망대학·학과 수정 저장" : "희망대학·학과 저장";
+
+        // 미리보기 모드에서는 입력칸 및 저장 버튼 완전 비활성화 (수정 불가)
+        ["wishUniv1Input", "wishMajor1Input", "wishUniv2Input", "wishMajor2Input"].forEach((id) => {
+          document.getElementById(id).disabled = isPreview;
+        });
+
+        if (isPreview) {
+          saveWishBtn.disabled = true;
+          saveWishBtn.textContent = "미리보기 모드 (수정 불가)";
+        } else {
+          saveWishBtn.disabled = state.isSubmitting;
+          saveWishBtn.textContent = wishDone ? "희망대학·학과 수정 저장" : "희망대학·학과 저장";
+        }
 
         // 서버에 저장된 희망대학·학과 값이 변경되었을 때만 입력칸 동기화 (작성 중 덮어쓰기 방지)
         const wishKey = JSON.stringify([
@@ -3057,7 +3144,11 @@
       const name = document.getElementById("loginName").value.replace(/\s+/g, "");
       const password = document.getElementById("loginPassword").value.trim();
 
-      if (!studentId || !name || !password) {
+      const isPreviewLogin =
+        studentId === PREVIEW_ACCOUNT.studentId &&
+        password === PREVIEW_ACCOUNT.password;
+
+      if (!isPreviewLogin && (!studentId || !name || !password)) {
         showLoginError("학번, 이름, 비밀번호를 모두 입력해주세요.");
         return;
       }
@@ -3072,6 +3163,27 @@
       submitBtn.textContent = "로그인 중...";
 
       try {
+        // 테스트용 학생 미리보기 계정 (학번 20000 / 비밀번호 18128, 읽기 전용)
+        if (isPreviewLogin) {
+          const sample = await Backend.pickSampleReservedStudent();
+          state.user = {
+            role: "student",
+            studentId: sample.studentId,
+            name: sample.name,
+            isPreview: true,
+            virtualSlotId: sample.virtualSlotId || null
+          };
+          state.selectedSlotId = null;
+          state.lastWindowStatus = null;
+          state.lastSyncedWishKey = null;
+          clearWishInputs();
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(state.user));
+          showView("student");
+          Backend.subscribe("student");
+          showToast(`[미리보기] ${sample.studentId} ${sample.name} 학생 화면으로 접속했습니다. (수정 불가)`);
+          return;
+        }
+
         // 관리자 계정 확인
         if (studentId === ADMIN_ACCOUNT.studentId) {
           if (name === ADMIN_ACCOUNT.name && password === ADMIN_ACCOUNT.password) {
@@ -3204,8 +3316,13 @@
     function clearWishInputs() {
       ["wishUniv1Input", "wishMajor1Input", "wishUniv2Input", "wishMajor2Input"].forEach((id) => {
         const el = document.getElementById(id);
-        if (el) el.value = "";
+        if (el) {
+          el.value = "";
+          el.disabled = false;
+        }
       });
+      const saveBtn = document.getElementById("saveWishBtn");
+      if (saveBtn) saveBtn.disabled = false;
       const errEl = document.getElementById("wishError");
       if (errEl) errEl.classList.add("hidden");
       updateWishPreview();
@@ -3343,6 +3460,10 @@
 
     document.getElementById("saveWishBtn").addEventListener("click", async () => {
       if (!state.user || state.user.role !== "student" || state.isSubmitting) return;
+      if (state.user.isPreview) {
+        showToast("미리보기 모드에서는 수정·저장할 수 없습니다.");
+        return;
+      }
       hideWishError();
 
       const mySlotId = findMySlotId();
@@ -3885,6 +4006,9 @@
               await Backend.syncAdminServerClock();
               showView("admin");
               Backend.subscribe("admin");
+            } else if (parsed.isPreview) {
+              showView("student");
+              Backend.subscribe("student");
             } else {
               const valid = await Backend.syncStudentSession(parsed.studentId);
               if (!valid) {
