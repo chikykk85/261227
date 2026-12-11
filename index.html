@@ -1313,10 +1313,10 @@
         <div id="adminStatStatus" class="stat-value" style="font-size: 1.2rem;">미설정</div>
         <div id="adminStatCountdown" class="stat-sub">-</div>
       </div>
-      <div id="adminTargetStatCard" class="stat-card clickable" title="대상자 신청 여부 목록으로 이동">
-        <div class="stat-label">대상자 신청 완료</div>
-        <div id="adminStatTargetDone" class="stat-value">0 / 30명</div>
-        <div id="adminStatTargetSub" class="stat-sub">미신청 30명 · 로그인 0명</div>
+      <div id="adminTargetStatCard" class="stat-card clickable" title="최종 대상자 희망대학 작성 현황으로 이동">
+        <div class="stat-label">최종 대상자 희망대학 작성</div>
+        <div id="adminStatTargetDone" class="stat-value">0 / 0명</div>
+        <div id="adminStatTargetSub" class="stat-sub">희망대학 미작성 0명</div>
       </div>
     </div>
 
@@ -1355,11 +1355,8 @@
       </div>
 
       <div class="setting-toggle-row">
-        <label class="toggle-label" for="restrictTargetCheckbox">
-          <input id="restrictTargetCheckbox" type="checkbox" />
-          <span>대상자 명단에 있는 학생만 로그인 허용</span>
-        </label>
-        <span class="toggle-hint">체크하면 명단 외 학번·이름 오타 입력 시 로그인이 차단됩니다.</span>
+        <span style="font-size:0.88rem; font-weight:700; color:var(--primary);">🔒 현재 모드: 신청이 완료된 최종 대상자만 로그인해 희망대학·학과 2개를 작성할 수 있습니다.</span>
+        <span class="toggle-hint">미신청 학생은 자동으로 로그인이 차단됩니다.</span>
       </div>
     </section>
 
@@ -1393,36 +1390,29 @@
       <div id="adminSlotGrid" class="admin-slot-grid"></div>
     </section>
 
-    <!-- 대상자 명단 신청 여부 확인 (엑셀 명단 연동) -->
+    <!-- 최종 대상자 희망대학 작성 현황 (신청 완료 학생만 표시) -->
     <section id="adminTargetSection" class="card">
       <div class="section-head">
         <div>
           <h2>
-            📌 대상자 신청 및 희망대학 작성 여부 확인
-            <span id="targetRosterBadge" class="roster-meta-badge">12월 27일 진학컨설팅 명단 (30명)</span>
+            📌 최종 대상자 희망대학 작성 현황
+            <span id="targetRosterBadge" class="roster-meta-badge">최종 대상자 0명</span>
           </h2>
-          <p>대상자별 시간 신청 여부와 희망대학·학과 작성 상태를 실시간으로 확인할 수 있습니다.</p>
+          <p>상담 시간 신청이 완료된 최종 대상자(학번순)의 희망대학·학과 2개 작성 여부를 실시간으로 확인합니다.</p>
         </div>
         <div class="toolbar">
-          <input id="rosterFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
-          <button id="uploadRosterBtn" type="button" class="btn btn-outline btn-sm">📂 엑셀/CSV 명단 변경</button>
-          <button id="restoreDefaultRosterBtn" type="button" class="btn btn-outline btn-sm hidden">기본 명단(30명) 복원</button>
-          <button id="copyMissingBtn" type="button" class="btn btn-warning-soft btn-sm">시간 미신청자 복사</button>
           <button id="copyMissingWishBtn" type="button" class="btn btn-warning-soft btn-sm">희망대학 미작성자 복사</button>
-          <button id="exportTargetCsvBtn" type="button" class="btn btn-success btn-sm">대상자 현황 CSV</button>
+          <button id="exportTargetCsvBtn" type="button" class="btn btn-success btn-sm">최종 대상자 CSV</button>
         </div>
       </div>
 
-      <div id="nonTargetAlertBox" class="non-target-alert hidden"></div>
-
       <div class="target-summary-bar">
         <div class="filter-tabs" role="tablist">
-          <button id="filterAllBtn" type="button" class="filter-tab active" data-filter="all">전체 (30)</button>
-          <button id="filterPendingBtn" type="button" class="filter-tab" data-filter="pending">시간 미신청 (30)</button>
+          <button id="filterAllBtn" type="button" class="filter-tab active" data-filter="all">전체 대상자 (0)</button>
           <button id="filterWishMissingBtn" type="button" class="filter-tab" data-filter="wish_missing">희망대학 미작성 (0)</button>
-          <button id="filterDoneBtn" type="button" class="filter-tab" data-filter="done">모두 완료 (0)</button>
+          <button id="filterDoneBtn" type="button" class="filter-tab" data-filter="done">작성 완료 (0)</button>
         </div>
-        <input id="targetSearchInput" type="search" class="target-search" placeholder="학번 또는 이름 검색..." />
+        <input id="targetSearchInput" type="search" class="target-search" placeholder="학번, 이름, 희망대학 검색..." />
       </div>
 
       <div class="table-wrap">
@@ -1432,28 +1422,33 @@
               <th>연번</th>
               <th>학번</th>
               <th>이름</th>
-              <th>신청 여부</th>
               <th>신청 타임 / 시간</th>
-              <th>희망대학 및 학과</th>
+              <th>작성 여부</th>
+              <th>희망대학 및 학과 (1·2지망)</th>
               <th>신청 시각</th>
             </tr>
           </thead>
           <tbody id="adminTargetTableBody">
             <tr>
-              <td colspan="7" style="text-align:center; color:var(--text-muted); padding:24px;">명단을 불러오는 중...</td>
+              <td colspan="7" style="text-align:center; color:var(--text-muted); padding:24px;">최종 대상자를 불러오는 중...</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- 등록 학생 계정 관리 (비밀번호 초기화) -->
+    <!-- 등록 학생 계정 관리 (최종 대상자만 표시 + 미신청 계정 일괄 삭제) -->
     <section class="card">
       <div class="section-head">
         <div>
-          <h2>🔑 학생 로그인 계정 관리</h2>
-          <p>학생이 비밀번호를 잊어버렸을 때 '비번 초기화'를 누르면 비밀번호가 초기 비밀번호(1234)로 재설정되며, 기존 신청을 유지한 채 새 비밀번호로 변경할 수 있습니다.</p>
+          <h2>🔑 최종 대상자 로그인 계정 관리</h2>
+          <p>신청 완료된 최종 대상자의 비밀번호를 초기화(1234)할 수 있습니다. (기존 신청은 유지됩니다)</p>
         </div>
+      </div>
+
+      <div id="unappliedUsersBanner" class="non-target-alert hidden" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <div id="unappliedUsersText"></div>
+        <button id="deleteUnappliedUsersBtn" type="button" class="btn btn-danger btn-sm">🧹 미신청 학생 계정 영구 삭제</button>
       </div>
 
       <div class="table-wrap">
@@ -1462,14 +1457,14 @@
             <tr>
               <th>학번</th>
               <th>이름</th>
-              <th>현재 신청 타임</th>
+              <th>확정 신청 타임</th>
               <th>비밀번호 상태</th>
               <th>관리</th>
             </tr>
           </thead>
           <tbody id="adminUserTableBody">
             <tr>
-              <td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">등록된 학생이 없습니다.</td>
+              <td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">신청 완료된 학생 계정이 없습니다.</td>
             </tr>
           </tbody>
         </table>
@@ -1521,41 +1516,6 @@
     };
 
     const INITIAL_PASSWORD = "1234";
-
-    // 기본 대상자 명단 (12월 27일 진학컨설팅 명단 30명)
-    const DEFAULT_TARGET_ROSTER_TITLE = "12월 27일 진학컨설팅 명단";
-    const DEFAULT_TARGET_STUDENTS = [
-      { no: 1, studentId: "20108", name: "김하영" },
-      { no: 2, studentId: "20112", name: "박지혜" },
-      { no: 3, studentId: "20116", name: "신서희" },
-      { no: 4, studentId: "20124", name: "전재희" },
-      { no: 5, studentId: "20211", name: "백채은" },
-      { no: 6, studentId: "20303", name: "고민서" },
-      { no: 7, studentId: "20307", name: "김민지" },
-      { no: 8, studentId: "20315", name: "오제인" },
-      { no: 9, studentId: "20405", name: "김유이" },
-      { no: 10, studentId: "20406", name: "김태희" },
-      { no: 11, studentId: "20415", name: "이연수" },
-      { no: 12, studentId: "20420", name: "최서연" },
-      { no: 13, studentId: "20424", name: "최지윤" },
-      { no: 14, studentId: "20501", name: "김도연" },
-      { no: 15, studentId: "20523", name: "최희재" },
-      { no: 16, studentId: "20524", name: "황세빈" },
-      { no: 17, studentId: "20603", name: "김다인" },
-      { no: 18, studentId: "20617", name: "이도경" },
-      { no: 19, studentId: "20622", name: "최연" },
-      { no: 20, studentId: "20701", name: "강제이" },
-      { no: 21, studentId: "20705", name: "길송현" },
-      { no: 22, studentId: "20707", name: "박서빈" },
-      { no: 23, studentId: "20710", name: "박은서" },
-      { no: 24, studentId: "20724", name: "황수아" },
-      { no: 25, studentId: "20821", name: "이해인" },
-      { no: 26, studentId: "20823", name: "차현서" },
-      { no: 27, studentId: "20825", name: "허성아" },
-      { no: 28, studentId: "20905", name: "김진아" },
-      { no: 29, studentId: "20907", name: "박주희" },
-      { no: 30, studentId: "20909", name: "신서윤" }
-    ];
 
     const TIME_SLOTS = [
       { id: "slot_1", order: 1, label: "1타임", time: "9:30~10:20", capacity: 5 },
@@ -1610,15 +1570,11 @@
       settings: {
         startTimeMs: null,
         isPaused: false,
-        notice: "",
-        restrictToTargetList: false
+        notice: ""
       },
       slots: createEmptySlotsMap(),
       users: [], // 관리자 화면용
-      targetRosterTitle: DEFAULT_TARGET_ROSTER_TITLE,
-      targetRoster: DEFAULT_TARGET_STUDENTS.map((s) => ({ ...s })),
-      isCustomRoster: false,
-      targetFilter: "all", // 'all' | 'pending' | 'done'
+      targetFilter: "all", // 'all' | 'wish_missing' | 'done'
       targetSearch: "",
       lastSyncedStartTimeMs: undefined,
       lastSyncedNotice: undefined,
@@ -1920,135 +1876,6 @@
     }
 
     // =========================================================================
-    // 엑셀(.xlsx/.xls) 및 CSV 명단 파싱 유틸리티
-    // =========================================================================
-    function parseCsvText(text) {
-      const rows = [];
-      let row = [];
-      let field = "";
-      let inQuotes = false;
-      const src = text.replace(/^\uFEFF/, "");
-
-      for (let i = 0; i < src.length; i++) {
-        const ch = src[i];
-        if (inQuotes) {
-          if (ch === '"') {
-            if (src[i + 1] === '"') {
-              field += '"';
-              i += 1;
-            } else {
-              inQuotes = false;
-            }
-          } else {
-            field += ch;
-          }
-        } else if (ch === '"') {
-          inQuotes = true;
-        } else if (ch === ",") {
-          row.push(field);
-          field = "";
-        } else if (ch === "\r" || ch === "\n") {
-          if (ch === "\r" && src[i + 1] === "\n") i += 1;
-          row.push(field);
-          rows.push(row);
-          row = [];
-          field = "";
-        } else {
-          field += ch;
-        }
-      }
-      if (field.length > 0 || row.length > 0) {
-        row.push(field);
-        rows.push(row);
-      }
-      return rows;
-    }
-
-    function parseRosterRows(rows, fallbackTitle) {
-      let headerRowIdx = -1;
-      let idColIdx = -1;
-      let nameColIdx = -1;
-
-      const scanLimit = Math.min(rows.length, 12);
-      for (let r = 0; r < scanLimit; r++) {
-        const cells = (rows[r] || []).map((c) => String(c ?? "").replace(/\s+/g, ""));
-        const foundId = cells.findIndex((c) => c === "학번" || c.includes("학번"));
-        const foundName = cells.findIndex((c) => c === "이름" || c === "성명" || c.includes("이름") || c.includes("성명"));
-        if (foundId !== -1 && foundName !== -1) {
-          headerRowIdx = r;
-          idColIdx = foundId;
-          nameColIdx = foundName;
-          break;
-        }
-      }
-
-      if (headerRowIdx === -1) {
-        throw new Error("파일에서 '학번'과 '이름' 열을 찾을 수 없습니다.\n첫 1~10행 안에 학번, 이름 헤더가 포함되어 있는지 확인해주세요.");
-      }
-
-      // 헤더 위 첫 행에 제목 셀이 있으면 제목으로 사용
-      let title = fallbackTitle;
-      if (headerRowIdx > 0) {
-        const topNonEmpty = (rows[0] || []).map((c) => String(c ?? "").trim()).filter(Boolean);
-        if (topNonEmpty.length === 1 && topNonEmpty[0].length <= 40) {
-          title = topNonEmpty[0];
-        }
-      }
-
-      const seen = new Set();
-      const students = [];
-      for (let r = headerRowIdx + 1; r < rows.length; r++) {
-        const row = rows[r] || [];
-        const rawId = String(row[idColIdx] ?? "").replace(/\s+/g, "");
-        const rawName = String(row[nameColIdx] ?? "").replace(/\s+/g, "");
-        if (!rawId || !rawName) continue;
-        if (rawId === "학번" || rawName === "이름") continue;
-        if (seen.has(rawId)) continue;
-        seen.add(rawId);
-        students.push({
-          no: students.length + 1,
-          studentId: rawId,
-          name: rawName
-        });
-      }
-
-      if (students.length === 0) {
-        throw new Error("파일에서 유효한 대상자(학번·이름) 데이터를 찾지 못했습니다.");
-      }
-
-      return { title, students };
-    }
-
-    async function parseRosterFile(file) {
-      const ext = (file.name.split(".").pop() || "").toLowerCase();
-      const baseTitle = file.name.replace(/\.[^.]+$/, "") || "업로드된 명단";
-      const buf = await file.arrayBuffer();
-
-      if (ext === "csv") {
-        let text = "";
-        try {
-          text = new TextDecoder("utf-8", { fatal: true }).decode(buf);
-        } catch (e) {
-          text = new TextDecoder("euc-kr").decode(buf);
-        }
-        const rows = parseCsvText(text);
-        return parseRosterRows(rows, baseTitle);
-      }
-
-      if (ext === "xlsx" || ext === "xls") {
-        if (typeof XLSX === "undefined") {
-          throw new Error("엑셀 읽기 라이브러리를 불러오지 못했습니다. CSV 파일로 저장해 올리거나 인터넷 연결을 확인해주세요.");
-        }
-        const wb = XLSX.read(buf, { type: "array" });
-        const firstSheet = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
-        return parseRosterRows(rows, baseTitle);
-      }
-
-      throw new Error("지원하지 않는 파일 형식입니다. 엑셀(.xlsx, .xls) 또는 CSV(.csv) 파일을 선택해주세요.");
-    }
-
-    // =========================================================================
     // 데이터 백엔드 추상화 (Firebase Firestore / 로컬 미리보기 모드)
     // =========================================================================
     function getDemoDb() {
@@ -2059,10 +1886,9 @@
         } catch (e) {}
       }
       const initial = {
-        settings: { startTimeMs: null, isPaused: false, notice: "", restrictToTargetList: false },
+        settings: { startTimeMs: null, isPaused: false, notice: "" },
         slots: createEmptySlotsMap(),
-        users: {},
-        targetRoster: null
+        users: {}
       };
       localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(initial));
       return initial;
@@ -2077,8 +1903,7 @@
       state.settings = {
         startTimeMs: data.settings?.startTimeMs ?? null,
         isPaused: Boolean(data.settings?.isPaused),
-        notice: data.settings?.notice || "",
-        restrictToTargetList: Boolean(data.settings?.restrictToTargetList)
+        notice: data.settings?.notice || ""
       };
       const nextSlots = createEmptySlotsMap();
       TIME_SLOTS.forEach((s) => {
@@ -2092,15 +1917,6 @@
       state.slots = nextSlots;
       state.slotsLoaded = true;
       state.users = Object.values(data.users || {}).sort((a, b) => a.studentId.localeCompare(b.studentId));
-      if (data.targetRoster && Array.isArray(data.targetRoster.students) && data.targetRoster.students.length > 0) {
-        state.targetRosterTitle = data.targetRoster.title || "업로드된 명단";
-        state.targetRoster = data.targetRoster.students;
-        state.isCustomRoster = true;
-      } else {
-        state.targetRosterTitle = DEFAULT_TARGET_ROSTER_TITLE;
-        state.targetRoster = DEFAULT_TARGET_STUDENTS.map((s) => ({ ...s }));
-        state.isCustomRoster = false;
-      }
       renderCurrentView();
     }
 
@@ -2128,41 +1944,6 @@
           }
         });
         return matched;
-      },
-
-      async checkTargetRestriction(studentId, name) {
-        if (IS_DEMO_MODE) {
-          const data = getDemoDb();
-          if (!data.settings?.restrictToTargetList) return;
-          const roster = (data.targetRoster && Array.isArray(data.targetRoster.students) && data.targetRoster.students.length > 0)
-            ? data.targetRoster.students
-            : DEFAULT_TARGET_STUDENTS;
-          const matchById = roster.find((t) => t.studentId === studentId);
-          if (!matchById) {
-            throw new Error("진학컨설팅 신청 대상자 명단에 없는 학번입니다.\n학번을 다시 확인하거나 선생님께 문의하세요.");
-          }
-          if (matchById.name !== name) {
-            throw new Error(`학번 ${studentId}의 대상자 이름과 일치하지 않습니다.\n이름을 정확히 입력했는지 확인해주세요.`);
-          }
-          return;
-        }
-
-        const fdb = ensureDb();
-        const settingsDoc = await fdb.collection("config").doc("settings").get({ source: "server" }).catch(() => fdb.collection("config").doc("settings").get());
-        if (!settingsDoc.exists || !settingsDoc.data()?.restrictToTargetList) return;
-
-        const rosterDoc = await fdb.collection("config").doc("target_roster").get({ source: "server" }).catch(() => fdb.collection("config").doc("target_roster").get());
-        const roster = (rosterDoc.exists && Array.isArray(rosterDoc.data()?.students) && rosterDoc.data().students.length > 0)
-          ? rosterDoc.data().students
-          : DEFAULT_TARGET_STUDENTS;
-
-        const matchById = roster.find((t) => t.studentId === studentId);
-        if (!matchById) {
-          throw new Error("진학컨설팅 신청 대상자 명단에 없는 학번입니다.\n학번을 다시 확인하거나 선생님께 문의하세요.");
-        }
-        if (matchById.name !== name) {
-          throw new Error(`학번 ${studentId}의 대상자 이름과 일치하지 않습니다.\n이름을 정확히 입력했는지 확인해주세요.`);
-        }
       },
 
       async loginStudent(studentId, name, password) {
@@ -2437,7 +2218,7 @@
         );
         state.unsubscribers.push(unsubSlots);
 
-        // 3. 관리자 전용: 등록 학생 목록 & 대상자 명단 구독
+        // 3. 관리자 전용: 등록 학생 목록 구독
         if (role === "admin") {
           const unsubUsers = fdb.collection("users").onSnapshot(
             (snapshot) => {
@@ -2452,24 +2233,6 @@
             (err) => console.error("Users listener error:", err)
           );
           state.unsubscribers.push(unsubUsers);
-
-          const unsubRoster = fdb.collection("config").doc("target_roster").onSnapshot(
-            (doc) => {
-              if (doc.exists && Array.isArray(doc.data()?.students) && doc.data().students.length > 0) {
-                const d = doc.data();
-                state.targetRosterTitle = d.title || "업로드된 명단";
-                state.targetRoster = d.students;
-                state.isCustomRoster = true;
-              } else {
-                state.targetRosterTitle = DEFAULT_TARGET_ROSTER_TITLE;
-                state.targetRoster = DEFAULT_TARGET_STUDENTS.map((s) => ({ ...s }));
-                state.isCustomRoster = false;
-              }
-              renderAdminView();
-            },
-            (err) => console.error("Roster listener error:", err)
-          );
-          state.unsubscribers.push(unsubRoster);
         }
       },
 
@@ -2612,30 +2375,49 @@
         );
       },
 
-      async saveTargetRoster(title, students) {
+      async deleteUnappliedUsers() {
         if (IS_DEMO_MODE) {
           const data = getDemoDb();
-          data.targetRoster = { title, students, updatedAt: Date.now() };
+          const appliedIds = new Set();
+          TIME_SLOTS.forEach((slot) => {
+            (data.slots?.[slot.id]?.students || []).forEach((st) => appliedIds.add(st.studentId));
+          });
+          let removed = 0;
+          Object.keys(data.users || {}).forEach((sid) => {
+            if (!appliedIds.has(sid)) {
+              delete data.users[sid];
+              removed += 1;
+            }
+          });
           saveDemoDb(data);
-          return;
+          return removed;
         }
-        const fdb = ensureDb();
-        await fdb.collection("config").doc("target_roster").set({
-          title,
-          students,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      },
 
-      async restoreDefaultTargetRoster() {
-        if (IS_DEMO_MODE) {
-          const data = getDemoDb();
-          data.targetRoster = null;
-          saveDemoDb(data);
-          return;
-        }
         const fdb = ensureDb();
-        await fdb.collection("config").doc("target_roster").delete();
+        // 서버 최신 슬롯 기준으로 신청 완료 학번 집합 확정
+        const slotsSnap = await fdb.collection("slots").get({ source: "server" });
+        const appliedIds = new Set();
+        slotsSnap.forEach((doc) => {
+          if (!SLOT_MAP[doc.id]) return;
+          const list = Array.isArray(doc.data()?.students) ? doc.data().students : [];
+          list.forEach((st) => appliedIds.add(st.studentId));
+        });
+
+        const usersSnap = await fdb.collection("users").get({ source: "server" });
+        const toDelete = usersSnap.docs.filter((d) => !appliedIds.has(d.id));
+
+        for (let i = 0; i < toDelete.length; i += 400) {
+          const batch = fdb.batch();
+          toDelete.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+          await batch.commit();
+        }
+
+        // 과거 업로드했던 별도 대상자 명단 문서가 남아있다면 함께 정리
+        try {
+          await fdb.collection("config").doc("target_roster").delete();
+        } catch (e) {}
+
+        return toDelete.length;
       },
 
       async resetStudentPassword(studentId) {
@@ -2950,88 +2732,47 @@
       return lookup;
     }
 
+    function getFinalTargetStudents(applicantLookup) {
+      const lookup = applicantLookup || buildApplicantLookup();
+      return sortByStudentId(Object.values(lookup)).map((st, idx) => ({
+        ...st,
+        no: idx + 1,
+        wishDone: hasWishInfo(st)
+      }));
+    }
+
     function renderAdminTargetSection(applicantLookup) {
-      const roster = state.targetRoster || [];
-      const userMap = {};
-      state.users.forEach((u) => {
-        userMap[u.studentId] = u;
-      });
-
-      const targetIdSet = new Set(roster.map((t) => t.studentId));
-      let slotDoneCount = 0;
-      let wishMissingCount = 0;
-      let allDoneCount = 0;
-      let loggedCount = 0;
-
-      const enriched = roster.map((t, idx) => {
-        const applied = applicantLookup[t.studentId] || null;
-        const loggedUser = userMap[t.studentId] || null;
-        const wishDone = hasWishInfo(applied);
-        if (applied) {
-          slotDoneCount += 1;
-          if (wishDone) {
-            allDoneCount += 1;
-          } else {
-            wishMissingCount += 1;
-          }
-        }
-        if (loggedUser) loggedCount += 1;
-        return {
-          no: t.no ?? (idx + 1),
-          studentId: t.studentId,
-          name: t.name,
-          applied,
-          wishDone,
-          loggedUser
-        };
-      });
-
-      const pendingCount = roster.length - slotDoneCount;
+      const finalTargets = getFinalTargetStudents(applicantLookup);
+      const totalCount = finalTargets.length;
+      const doneCount = finalTargets.filter((t) => t.wishDone).length;
+      const wishMissingCount = totalCount - doneCount;
 
       // 상단 통계 카드 3번 갱신
-      document.getElementById("adminStatTargetDone").textContent = `${slotDoneCount} / ${roster.length}명`;
-      document.getElementById("adminStatTargetSub").textContent = `시간 미신청 ${pendingCount}명 · 희망 미작성 ${wishMissingCount}명 · 로그인 ${loggedCount}명`;
+      document.getElementById("adminStatTargetDone").textContent = `${doneCount} / ${totalCount}명`;
+      document.getElementById("adminStatTargetSub").textContent = `희망대학 미작성 ${wishMissingCount}명 (최종 신청 대상자 기준)`;
 
-      // 섹션 제목 배지 및 기본 명단 복원 버튼
-      document.getElementById("targetRosterBadge").textContent = `${state.targetRosterTitle} (${roster.length}명)`;
-      document.getElementById("restoreDefaultRosterBtn").classList.toggle("hidden", !state.isCustomRoster);
+      // 섹션 제목 배지 갱신
+      document.getElementById("targetRosterBadge").textContent = `최종 대상자 ${totalCount}명`;
 
       // 필터 탭 숫자 및 활성화 상태 갱신
       const filterAllBtn = document.getElementById("filterAllBtn");
-      const filterPendingBtn = document.getElementById("filterPendingBtn");
       const filterWishMissingBtn = document.getElementById("filterWishMissingBtn");
       const filterDoneBtn = document.getElementById("filterDoneBtn");
-      filterAllBtn.textContent = `전체 (${roster.length})`;
-      filterPendingBtn.textContent = `시간 미신청 (${pendingCount})`;
+      filterAllBtn.textContent = `전체 대상자 (${totalCount})`;
       filterWishMissingBtn.textContent = `희망대학 미작성 (${wishMissingCount})`;
-      filterDoneBtn.textContent = `모두 완료 (${allDoneCount})`;
+      filterDoneBtn.textContent = `작성 완료 (${doneCount})`;
       filterAllBtn.classList.toggle("active", state.targetFilter === "all");
-      filterPendingBtn.classList.toggle("active", state.targetFilter === "pending");
       filterWishMissingBtn.classList.toggle("active", state.targetFilter === "wish_missing");
       filterDoneBtn.classList.toggle("active", state.targetFilter === "done");
 
-      // 대상자 명단에 없는 신청자 감지 경고
-      const nonTargetApplicants = Object.values(applicantLookup).filter((a) => !targetIdSet.has(a.studentId));
-      const alertBox = document.getElementById("nonTargetAlertBox");
-      if (nonTargetApplicants.length > 0) {
-        const namesText = nonTargetApplicants
-          .map((a) => `${escapeHtml(a.studentId)} ${escapeHtml(a.name)}(${escapeHtml(a.slot.label)})`)
-          .join(", ");
-        alertBox.innerHTML = `<strong>⚠️ 대상자 명단에 없는 신청자 ${nonTargetApplicants.length}명 발견:</strong> ${namesText}<br />학번 오타 또는 비대상자 신청인지 확인해주세요.`;
-        alertBox.classList.remove("hidden");
-      } else {
-        alertBox.classList.add("hidden");
-      }
-
       // 필터 및 검색 적용
       const q = (state.targetSearch || "").trim().toLowerCase();
-      const filtered = enriched.filter((item) => {
-        if (state.targetFilter === "pending" && item.applied) return false;
-        if (state.targetFilter === "wish_missing" && (!item.applied || item.wishDone)) return false;
-        if (state.targetFilter === "done" && (!item.applied || !item.wishDone)) return false;
+      const filtered = finalTargets.filter((item) => {
+        if (state.targetFilter === "wish_missing" && item.wishDone) return false;
+        if (state.targetFilter === "done" && !item.wishDone) return false;
         if (q) {
-          const wishText = formatWishInline(item.applied);
-          const hay = `${item.studentId} ${item.name} ${wishText}`.toLowerCase();
+          const wishText = formatWishInline(item);
+          const hay = `${item.studentId} ${item.name} ${item.slot.label} ${wishText}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -3039,38 +2780,28 @@
 
       const tbody = document.getElementById("adminTargetTableBody");
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:24px;">조건에 해당하는 대상자가 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:24px;">조건에 해당하는 최종 대상자가 없습니다.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map((item) => {
-        let statusHtml = `<span class="status-pill pending">시간 미신청</span>`;
-        let slotHtml = `<span style="color:var(--text-muted);">-</span>`;
-        let wishHtml = `<span style="color:var(--text-muted);">-</span>`;
-        let timeHtml = `<span style="color:var(--text-muted);">-</span>`;
-        let rowClass = "row-pending";
+        const slotHtml = `<span style="color:var(--success); font-weight:700;">${escapeHtml(item.slot.label)} (${escapeHtml(item.slot.time)})</span>`;
+        const timeHtml = `<span class="applied-at">${formatTimeHMS(item.appliedAt)}</span>`;
 
-        if (item.applied) {
-          const nameDiffWarn = item.applied.name !== item.name
-            ? ` <span style="color:var(--warning); font-size:0.78rem;">(입력명: ${escapeHtml(item.applied.name)})</span>`
-            : "";
-          slotHtml = `<span style="color:var(--success); font-weight:700;">${escapeHtml(item.applied.slot.label)} (${escapeHtml(item.applied.slot.time)})</span>${nameDiffWarn}`;
-          timeHtml = `<span class="applied-at">${formatTimeHMS(item.applied.appliedAt)}</span>`;
+        let statusHtml = "";
+        let wishHtml = "";
+        let rowClass = "";
 
-          if (item.wishDone) {
-            rowClass = "";
-            statusHtml = `<span class="status-pill done">모두 완료</span>`;
-            wishHtml = `<span style="white-space:normal;">${escapeHtml(formatWishInline(item.applied))}</span>`;
-          } else {
-            const partial = formatWishInline(item.applied);
-            rowClass = "row-pending";
-            statusHtml = `<span class="status-pill logged">희망 미작성</span>`;
-            wishHtml = partial
-              ? `<span style="color:var(--warning); font-weight:600; white-space:normal;">${escapeHtml(partial)} (2지망 미작성)</span>`
-              : `<span style="color:var(--warning); font-weight:600;">미작성</span>`;
-          }
-        } else if (item.loggedUser) {
-          statusHtml = `<span class="status-pill logged">미신청 (로그인함)</span>`;
+        if (item.wishDone) {
+          statusHtml = `<span class="status-pill done">작성 완료</span>`;
+          wishHtml = `<span style="white-space:normal;">${escapeHtml(formatWishInline(item))}</span>`;
+        } else {
+          const partial = formatWishInline(item);
+          rowClass = "row-pending";
+          statusHtml = `<span class="status-pill logged">미작성</span>`;
+          wishHtml = partial
+            ? `<span style="color:var(--warning); font-weight:600; white-space:normal;">${escapeHtml(partial)} (2지망 미작성)</span>`
+            : `<span style="color:var(--warning); font-weight:600;">미작성</span>`;
         }
 
         return `
@@ -3078,8 +2809,8 @@
             <td>${item.no}</td>
             <td><strong>${escapeHtml(item.studentId)}</strong></td>
             <td>${escapeHtml(item.name)}</td>
-            <td>${statusHtml}</td>
             <td>${slotHtml}</td>
+            <td>${statusHtml}</td>
             <td>${wishHtml}</td>
             <td>${timeHtml}</td>
           </tr>
@@ -3124,8 +2855,6 @@
           noticeInput.value = state.settings.notice || "";
         }
       }
-
-      document.getElementById("restrictTargetCheckbox").checked = Boolean(state.settings.restrictToTargetList);
 
       const pauseBtn = document.getElementById("togglePauseBtn");
       if (state.settings.isPaused) {
@@ -3212,16 +2941,31 @@
       // 4. 대상자 명단 신청 여부 확인 섹션 렌더링
       renderAdminTargetSection(applicantLookup);
 
-      // 5. 등록 학생 테이블 렌더링
-      const tbody = document.getElementById("adminUserTableBody");
-      if (state.users.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">등록된 학생이 없습니다.</td></tr>`;
+      // 5. 최종 대상자 로그인 계정 테이블 렌더링 (미신청 계정은 상단 배너로 정리 안내)
+      const appliedUsers = sortByStudentId(state.users.filter((u) => Boolean(applicantLookup[u.studentId])));
+      const unappliedUsers = sortByStudentId(state.users.filter((u) => !applicantLookup[u.studentId]));
+
+      const unappliedBanner = document.getElementById("unappliedUsersBanner");
+      const unappliedText = document.getElementById("unappliedUsersText");
+      const deleteUnappliedBtn = document.getElementById("deleteUnappliedUsersBtn");
+
+      if (unappliedUsers.length > 0) {
+        const preview = unappliedUsers.slice(0, 8).map((u) => `${escapeHtml(u.studentId)} ${escapeHtml(u.name)}`).join(", ");
+        const more = unappliedUsers.length > 8 ? ` 외 ${unappliedUsers.length - 8}명` : "";
+        unappliedText.innerHTML = `<strong>⚠️ 신청하지 않은 학생 계정 ${unappliedUsers.length}명이 Firebase에 남아 있습니다:</strong> ${preview}${more}`;
+        deleteUnappliedBtn.textContent = `🧹 미신청 학생 계정 ${unappliedUsers.length}명 영구 삭제`;
+        unappliedBanner.classList.remove("hidden");
       } else {
-        tbody.innerHTML = state.users.map((u) => {
+        unappliedBanner.classList.add("hidden");
+      }
+
+      const tbody = document.getElementById("adminUserTableBody");
+      if (appliedUsers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">신청 완료된 학생 계정이 없습니다.</td></tr>`;
+      } else {
+        tbody.innerHTML = appliedUsers.map((u) => {
           const reserved = applicantLookup[u.studentId];
-          const slotText = reserved
-            ? `<span style="color:var(--success); font-weight:700;">${escapeHtml(reserved.slot.label)} (${escapeHtml(reserved.slot.time)})</span>`
-            : `<span style="color:var(--text-muted);">미신청</span>`;
+          const slotText = `<span style="color:var(--success); font-weight:700;">${escapeHtml(reserved.slot.label)} (${escapeHtml(reserved.slot.time)})</span>`;
           const pwText = u.passwordReset
             ? `<span style="color:var(--warning); font-weight:700;">초기화됨 (초기비번 1234)</span>`
             : `변경 완료`;
@@ -3883,32 +3627,31 @@
       ];
       XLSX.utils.book_append_sheet(wb, ws2, "타임별_상세명단_학번순");
 
-      // [시트 3] 대상자 전체 현황
-      const lookup = buildApplicantLookup();
-      const userMap = {};
-      state.users.forEach((u) => { userMap[u.studentId] = u; });
-      const targetRows = [["연번", "학번", "이름", "시간신청", "신청타임", "상담시간", "희망대학작성", "희망대학·학과", "로그인여부"]];
-      (state.targetRoster || []).forEach((t, idx) => {
-        const applied = lookup[t.studentId];
-        const wishDone = hasWishInfo(applied);
+      // [시트 3] 최종 대상자(신청 완료 학생) 현황 (학번순)
+      const finalTargets = getFinalTargetStudents();
+      const targetRows = [["연번", "학번", "이름", "신청타임", "상담시간", "희망대학작성", "1지망 대학", "1지망 학과", "2지망 대학", "2지망 학과", "희망대학·학과", "신청시각"]];
+      finalTargets.forEach((t) => {
         targetRows.push([
-          t.no ?? (idx + 1),
+          t.no,
           t.studentId,
           t.name,
-          applied ? "완료" : "미신청",
-          applied ? applied.slot.label : "-",
-          applied ? applied.slot.time : "-",
-          applied ? (wishDone ? "완료" : "미작성") : "-",
-          applied ? formatWishInline(applied) : "-",
-          userMap[t.studentId] ? "O" : "X"
+          t.slot.label,
+          t.slot.time,
+          t.wishDone ? "완료" : "미작성",
+          t.wishUniv1 || "",
+          t.wishMajor1 || "",
+          t.wishUniv2 || "",
+          t.wishMajor2 || "",
+          formatWishInline(t) || "-",
+          formatKoreanDateTime(t.appliedAt)
         ]);
       });
       const ws3 = XLSX.utils.aoa_to_sheet(targetRows);
       ws3["!cols"] = [
-        { wch: 6 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 },
-        { wch: 13 }, { wch: 12 }, { wch: 34 }, { wch: 10 }
+        { wch: 6 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 13 },
+        { wch: 12 }, { wch: 16 }, { wch: 18 }, { wch: 16 }, { wch: 18 }, { wch: 32 }, { wch: 24 }
       ];
-      XLSX.utils.book_append_sheet(wb, ws3, "대상자_신청현황");
+      XLSX.utils.book_append_sheet(wb, ws3, "최종대상자_현황");
 
       const now = new Date();
       const filename = `진학컨설팅_구글시트입력용_${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}.xlsx`;
@@ -3986,20 +3729,6 @@
       if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
-    // 대상자 명단 외 로그인 제한 토글
-    document.getElementById("restrictTargetCheckbox").addEventListener("change", async (e) => {
-      const checked = e.target.checked;
-      try {
-        await Backend.updateSettings({ restrictToTargetList: checked });
-        showToast(checked
-          ? "대상자 명단에 있는 학생만 로그인하도록 설정했습니다."
-          : "모든 학생이 자유롭게 로그인할 수 있도록 해제했습니다.");
-      } catch (err) {
-        e.target.checked = !checked;
-        await showModal({ type: "warning", title: "저장 실패", message: formatFriendlyError(err) });
-      }
-    });
-
     // 대상자 필터 탭 & 검색
     document.querySelectorAll(".filter-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -4013,78 +3742,38 @@
       renderAdminTargetSection(buildApplicantLookup());
     });
 
-    // 엑셀/CSV 명단 파일 업로드
-    const rosterFileInput = document.getElementById("rosterFileInput");
-    document.getElementById("uploadRosterBtn").addEventListener("click", () => {
-      rosterFileInput.value = "";
-      rosterFileInput.click();
-    });
-
-    rosterFileInput.addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        const parsed = await parseRosterFile(file);
-        const preview = parsed.students.slice(0, 5).map((s) => `${s.studentId} ${s.name}`).join(", ");
-        const suffix = parsed.students.length > 5 ? ` 외 ${parsed.students.length - 5}명` : "";
-        const ok = await showModal({
-          type: "info",
-          title: "대상자 명단 변경 확인",
-          message: `파일: ${parsed.title}\n인식된 대상자: 총 ${parsed.students.length}명\n(${preview}${suffix})\n\n이 명단으로 대상자 목록을 저장할까요?`,
-          confirmText: "명단 저장",
-          cancelText: "취소"
-        });
-        if (!ok) return;
-        await Backend.saveTargetRoster(parsed.title, parsed.students);
-        showToast(`대상자 명단(${parsed.students.length}명)이 저장되었습니다.`);
-      } catch (err) {
-        await showModal({ type: "warning", title: "파일 읽기 실패", message: formatFriendlyError(err) });
+    // 미신청 학생 계정 Firebase 영구 삭제
+    document.getElementById("deleteUnappliedUsersBtn").addEventListener("click", async () => {
+      const lookup = buildApplicantLookup();
+      const unapplied = state.users.filter((u) => !lookup[u.studentId]);
+      if (unapplied.length === 0) {
+        showToast("삭제할 미신청 학생 계정이 없습니다.");
+        return;
       }
-    });
-
-    document.getElementById("restoreDefaultRosterBtn").addEventListener("click", async () => {
+      const preview = unapplied.slice(0, 6).map((u) => `${u.studentId} ${u.name}`).join(", ");
+      const more = unapplied.length > 6 ? ` 외 ${unapplied.length - 6}명` : "";
       const ok = await showModal({
-        type: "info",
-        title: "기본 명단 복원",
-        message: `기본 내장 명단(${DEFAULT_TARGET_ROSTER_TITLE} 30명)으로 되돌릴까요?`,
-        confirmText: "복원",
+        type: "warning",
+        title: "미신청 학생 계정 영구 삭제",
+        message: `상담 시간을 신청하지 않은 학생 계정 ${unapplied.length}명을 Firebase에서 영구 삭제할까요?\n(${preview}${more})\n\n※ 신청 완료된 최종 대상자의 데이터는 안전하게 그대로 유지됩니다.`,
+        confirmText: "미신청 계정 삭제",
         cancelText: "취소"
       });
       if (!ok) return;
       try {
-        await Backend.restoreDefaultTargetRoster();
-        showToast("기본 대상자 명단(30명)으로 복원했습니다.");
+        const count = await Backend.deleteUnappliedUsers();
+        showToast(`미신청 학생 계정 ${count}명이 삭제되었습니다.`);
       } catch (err) {
-        await showModal({ type: "warning", title: "오류", message: formatFriendlyError(err) });
+        await showModal({ type: "warning", title: "삭제 오류", message: formatFriendlyError(err) });
       }
     });
 
-    // 시간 미신청자 명단 복사
-    document.getElementById("copyMissingBtn").addEventListener("click", async () => {
-      const lookup = buildApplicantLookup();
-      const missing = (state.targetRoster || []).filter((t) => !lookup[t.studentId]);
-      if (missing.length === 0) {
-        showToast("모든 대상자가 상담 시간 신청을 완료했습니다!");
-        return;
-      }
-      const text = `[시간 미신청자 ${missing.length}명]\n` + missing.map((m) => `${m.studentId} ${m.name}`).join(", ");
-      try {
-        await copyTextToClipboard(text);
-        showToast(`시간 미신청자 ${missing.length}명 명단이 클립보드에 복사되었습니다.`);
-      } catch (err) {
-        await showModal({ type: "info", title: `시간 미신청자 명단 (${missing.length}명)`, message: text });
-      }
-    });
-
-    // 희망대학 미작성자 명단 복사
+    // 희망대학 미작성자 명단 복사 (최종 대상자 기준)
     document.getElementById("copyMissingWishBtn").addEventListener("click", async () => {
-      const lookup = buildApplicantLookup();
-      const missingWish = (state.targetRoster || []).filter((t) => {
-        const applied = lookup[t.studentId];
-        return applied && !hasWishInfo(applied);
-      });
+      const finalTargets = getFinalTargetStudents();
+      const missingWish = finalTargets.filter((t) => !t.wishDone);
       if (missingWish.length === 0) {
-        showToast("시간 신청 학생 모두가 희망대학·학과 작성을 완료했습니다!");
+        showToast("최종 대상자 모두가 희망대학·학과 2개 작성을 완료했습니다!");
         return;
       }
       const text = `[희망대학·학과 미작성자 ${missingWish.length}명]\n` + missingWish.map((m) => `${m.studentId} ${m.name}`).join(", ");
@@ -4096,28 +3785,29 @@
       }
     });
 
-    // 대상자 신청 현황 CSV 다운로드
+    // 최종 대상자 현황 CSV 다운로드 (학번순)
     document.getElementById("exportTargetCsvBtn").addEventListener("click", () => {
-      const lookup = buildApplicantLookup();
-      const userMap = {};
-      state.users.forEach((u) => { userMap[u.studentId] = u; });
+      const finalTargets = getFinalTargetStudents();
+      if (finalTargets.length === 0) {
+        showToast("다운로드할 최종 대상자가 없습니다.");
+        return;
+      }
 
-      const rows = [["연번", "학번", "이름", "시간신청여부", "신청타임", "상담시간", "희망대학작성여부", "희망대학·학과", "신청시각", "로그인여부"]];
-      (state.targetRoster || []).forEach((t, idx) => {
-        const applied = lookup[t.studentId];
-        const logged = Boolean(userMap[t.studentId]);
-        const wishDone = hasWishInfo(applied);
+      const rows = [["연번", "학번", "이름", "신청타임", "상담시간", "희망대학작성여부", "1지망대학", "1지망학과", "2지망대학", "2지망학과", "희망대학·학과", "신청시각"]];
+      finalTargets.forEach((t) => {
         rows.push([
-          String(t.no ?? (idx + 1)),
+          String(t.no),
           t.studentId,
           t.name,
-          applied ? "신청완료" : "미신청",
-          applied ? applied.slot.label : "-",
-          applied ? applied.slot.time : "-",
-          applied ? (wishDone ? "작성완료" : "미작성") : "-",
-          applied ? formatWishInline(applied) : "-",
-          applied ? formatKoreanDateTime(applied.appliedAt) : "-",
-          logged ? "O" : "X"
+          t.slot.label,
+          t.slot.time,
+          t.wishDone ? "작성완료" : "미작성",
+          t.wishUniv1 || "",
+          t.wishMajor1 || "",
+          t.wishUniv2 || "",
+          t.wishMajor2 || "",
+          formatWishInline(t) || "-",
+          formatKoreanDateTime(t.appliedAt)
         ]);
       });
 
@@ -4130,12 +3820,12 @@
       const a = document.createElement("a");
       const now = new Date();
       a.href = url;
-      a.download = `진학컨설팅_대상자신청현황_${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}.csv`;
+      a.download = `진학컨설팅_최종대상자현황_${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast("대상자 신청 현황 CSV 파일이 다운로드되었습니다.");
+      showToast("최종 대상자 현황 CSV 파일이 다운로드되었습니다.");
     });
 
     document.getElementById("resetSlotsBtn").addEventListener("click", async () => {
